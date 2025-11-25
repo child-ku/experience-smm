@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.company.attendance.dao.AttendanceDao">
+
+    <!-- 结果映射 -->
+    <resultMap id="attendanceResultMap" type="Attendance">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="attendance_date" property="attendanceDate"/>
+        <result column="check_in_time" property="checkInTime"/>
+        <result column="check_out_time" property="checkOutTime"/>
+        <result column="status" property="status"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <!-- 根据ID查询考勤记录 -->
+    <select id="findById" parameterType="int" resultMap="attendanceResultMap">
+        SELECT * FROM attendance WHERE id = #{id}
+    </select>
+
+    <!-- 根据用户ID查询考勤记录 -->
+    <select id="findByUserId" parameterType="int" resultMap="attendanceResultMap">
+        SELECT * FROM attendance WHERE user_id = #{userId} ORDER BY attendance_date DESC
+    </select>
+
+    <!-- 根据用户ID和日期范围查询考勤记录 -->
+    <select id="findByUserIdAndDateRange" parameterType="map" resultMap="attendanceResultMap">
+        SELECT * FROM attendance 
+        WHERE user_id = #{userId} 
+        AND attendance_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY attendance_date DESC
+    </select>
+
+    <!-- 查询所有考勤记录 -->
+    <select id="findAll" resultMap="attendanceResultMap">
+        SELECT * FROM attendance ORDER BY attendance_date DESC, user_id ASC
+    </select>
+
+    <!-- 插入考勤记录 -->
+    <insert id="insert" parameterType="Attendance" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO attendance (user_id, attendance_date, check_in_time, check_out_time, status, remark)
+        VALUES (#{userId}, #{attendanceDate}, #{checkInTime}, #{checkOutTime}, #{status}, #{remark})
+    </insert>
+
+    <!-- 更新考勤记录 -->
+    <update id="update" parameterType="Attendance">
+        UPDATE attendance SET
+            user_id = #{userId},
+            attendance_date = #{attendanceDate},
+            check_in_time = #{checkInTime},
+            check_out_time = #{checkOutTime},
+            status = #{status},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除考勤记录 -->
+    <delete id="delete" parameterType="int">
+        DELETE FROM attendance WHERE id = #{id}
+    </delete>
+
+</mapper>
