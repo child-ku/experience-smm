@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.essm.mapper.AssetInfoMapper">
+    
+    <resultMap id="assetInfoResultMap" type="com.essm.entity.AssetInfo">
+        <id column="id" property="id"/>
+        <result column="asset_name" property="assetName"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="specification" property="specification"/>
+        <result column="model" property="model"/>
+        <result column="unit" property="unit"/>
+        <result column="quantity" property="quantity"/>
+        <result column="price" property="price"/>
+        <result column="total_value" property="totalValue"/>
+        <result column="purchase_date" property="purchaseDate"/>
+        <result column="supplier" property="supplier"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="location" property="location"/>
+        <result column="description" property="description"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    
+    <select id="findById" parameterType="int" resultMap="assetInfoResultMap">
+        SELECT * FROM asset_info WHERE id = #{id}
+    </select>
+    
+    <select id="findAll" resultMap="assetInfoResultMap">
+        SELECT * FROM asset_info ORDER BY create_time DESC
+    </select>
+    
+    <select id="findByCondition" parameterType="map" resultMap="assetInfoResultMap">
+        SELECT * FROM asset_info WHERE 1=1
+        <if test="assetName != null and assetName != ''">
+            AND asset_name LIKE CONCAT('%', #{assetName}, '%')
+        </if>
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="departmentId != null">
+            AND department_id = #{departmentId}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+    
+    <insert id="insert" parameterType="com.essm.entity.AssetInfo">
+        INSERT INTO asset_info (asset_name, category_id, specification, model, unit, quantity, price, total_value, purchase_date, supplier, department_id, user_id, status, location, description, create_time, update_time)
+        VALUES (#{assetName}, #{categoryId}, #{specification}, #{model}, #{unit}, #{quantity}, #{price}, #{totalValue}, #{purchaseDate}, #{supplier}, #{departmentId}, #{userId}, #{status}, #{location}, #{description}, #{createTime}, #{updateTime})
+    </insert>
+    
+    <update id="update" parameterType="com.essm.entity.AssetInfo">
+        UPDATE asset_info 
+        SET asset_name = #{assetName}, category_id = #{categoryId}, specification = #{specification}, model = #{model}, unit = #{unit}, quantity = #{quantity}, price = #{price}, total_value = #{totalValue}, purchase_date = #{purchaseDate}, supplier = #{supplier}, department_id = #{departmentId}, user_id = #{userId}, status = #{status}, location = #{location}, description = #{description}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="delete" parameterType="int">
+        DELETE FROM asset_info WHERE id = #{id}
+    </delete>
+</mapper>

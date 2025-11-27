@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表格组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .table-container {
+            background-color: white;
+            border-radius: 0.375rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .table-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #343a40;
+            margin: 0;
+        }
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #218838;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+        }
+        .btn-outline-primary {
+            border-color: #007bff;
+            color: #007bff;
+        }
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        .table {
+            margin-bottom: 0;
+            min-width: 800px;
+        }
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+            vertical-align: middle;
+            padding: 1rem;
+        }
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .table tbody tr.selected {
+            background-color: #e3f2fd;
+        }
+        .table tbody tr.selected:hover {
+            background-color: #bbdefb;
+        }
+        .table-checkbox {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+        .table-actions-cell {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .badge-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        .badge-secondary {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+        .table-empty {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .table-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+        .table-loading {
+            text-align: center;
+            padding: 3rem;
+        }
+        .table-loading i {
+            font-size: 2rem;
+            color: #007bff;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .table-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .table-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .table-pagination {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .sortable {
+            cursor: pointer;
+            position: relative;
+        }
+        .sortable::after {
+            content: '\f0dc';
+            font-family: 'FontAwesome';
+            margin-left: 0.5rem;
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        .sortable.asc::after {
+            content: '\f0de';
+            color: #007bff;
+        }
+        .sortable.desc::after {
+            content: '\f0dd';
+            color: #007bff;
+        }
+        .table-image {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 0.25rem;
+        }
+        .table-text-truncate {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .table-responsive-sm .table {
+            min-width: auto;
+        }
+        .dropdown-menu {
+            min-width: auto;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+        .dropdown-divider {
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="table-container">
+        <div class="table-header">
+            <h5 class="table-title">
+                <i class="fa fa-table"></i> 数据表格
+            </h5>
+            <div class="table-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="addBtn">
+                    <i class="fa fa-plus"></i> 新增
+                </button>
+                <button type="button" class="btn btn-success btn-sm" id="exportBtn" disabled>
+                    <i class="fa fa-download"></i> 导出
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" id="deleteBtn" disabled>
+                    <i class="fa fa-trash"></i> 删除
+                </button>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fa fa-cog"></i> 更多
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#" id="refreshBtn">
+                            <i class="fa fa-refresh"></i> 刷新
+                        </a></li>
+                        <li><a class="dropdown-item" href="#" id="printBtn">
+                            <i class="fa fa-print"></i> 打印
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="settingsBtn">
+                            <i class="fa fa-wrench"></i> 表格设置
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-wrapper">
+            <table class="table table-hover" id="dataTable">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">
+                            <input type="checkbox" class="table-checkbox" id="selectAll">
+                        </th>
+                        <th class="sortable" data-field="name">名称</th>
+                        <th class="sortable" data-field="code">编码</th>
+                        <th class="sortable" data-field="status">状态</th>
+                        <th class="sortable" data-field="createTime">创建时间</th>
+                        <th style="width: 150px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="6" class="table-loading">
+                            <i class="fa fa-spinner fa-spin"></i>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="table-footer">
+            <div class="table-info">
+                共 <strong id="totalRecords">0</strong> 条记录，当前显示第 <strong id="currentPage">1</strong> 页
+            </div>
+            <div class="table-pagination" id="tablePagination">
+                <!-- 分页组件将插入这里 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 表格管理器
+        class TableManager {
+            constructor(options) {
+                this.tableId = options.tableId || 'dataTable';
+                this.columns = options.columns || [];
+                this.data = options.data || [];
+                this.totalRecords = options.totalRecords || 0;
+                this.currentPage = options.currentPage || 1;
+                this.pageSize = options.pageSize || 10;
+                this.sortField = options.sortField || '';
+                this.sortOrder = options.sortOrder || '';
+                this.selection = new Set();
+                this.onRowClick = options.onRowClick || function() {};
+                this.onAction = options.onAction || function() {};
+                this.onSort = options.onSort || function() {};
+                this.onPageChange = options.onPageChange || function() {};
+                
+                this.init();
+            }
+            
+            init() {
+                this.table = document.getElementById(this.tableId);
+                this.tableBody = document.getElementById('tableBody');
+                this.selectAllCheckbox = document.getElementById('selectAll');
+                this.totalRecordsElement = document.getElementById('totalRecords');
+                this.currentPageElement = document.getElementById('currentPage');
+                this.tablePagination = document.getElementById('tablePagination');
+                
+                this.initColumns();
+                this.bindEvents();
+                this.render();
+            }
+            
+            initColumns() {
+                if (this.columns.length === 0) {
+                    // 默认列配置
+                    this.columns = [
+                        { field: 'name', title: '名称', sortable: true },
+                        { field: 'code', title: '编码', sortable: true },
+                        { field: 'status', title: '状态', sortable: true, formatter: this.statusFormatter },
+                        { field: 'createTime', title: '创建时间', sortable: true, formatter: this.dateFormatter },
+                        { field: 'actions', title: '操作', formatter: this.actionsFormatter }
+                    ];
+                }
+            }
+            
+            bindEvents() {
+                // 全选/取消全选
+                if (this.selectAllCheckbox) {
+                    this.selectAllCheckbox.addEventListener('change', (e) => {
+                        this.handleSelectAll(e.target.checked);
+                    });
+                }
+                
+                // 表头排序
+                const sortableHeaders = this.table.querySelectorAll('.sortable');
+                sortableHeaders.forEach(header => {
+                    header.addEventListener('click', () => {
+                        const field = header.dataset.field;
+                        this.handleSort(field);
+                    });
+                });
+                
+                // 行点击事件
+                this.tableBody.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr');
+                    if (row && row.dataset.id) {
+                        const id = row.dataset.id;
+                        const isCheckboxClick = e.target.type === 'checkbox';
+                        
+                        if (!isCheckboxClick) {
+                            this.handleRowClick(id);
+                        }
+                    }
+                });
+                
+                // 操作按钮事件
+                this.tableBody.addEventListener('click', (e) => {
+                    const actionBtn = e.target.closest('[data-action]');
+                    if (actionBtn) {
+                        e.stopPropagation();
+                        const action = actionBtn.dataset.action;
+                        const id = actionBtn.closest('tr').dataset.id;
+                        this.handleAction(action, id);
+                    }
+                });
+            }
+            
+            render() {
+                this.renderTableBody();
+                this.renderPagination();
+                this.updateInfo();
+                this.updateSelection();
+            }
+            
+            renderTableBody() {
+                if (this.data.length === 0) {
+                    this.tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="${this.columns.length + 1}" class="table-empty">
+                                <i class="fa fa-inbox"></i>
+                                <p>暂无数据</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                this.data.forEach(item => {
+                    html += this.renderRow(item);
+                });
+                this.tableBody.innerHTML = html;
+            }
+            
+            renderRow(item) {
+                const id = item.id || item.id || '';
+                const isSelected = this.selection.has(id);
+                
+                let html = `<tr data-id="${id}" ${isSelected ? 'class="selected"' : ''}>`;
+                
+                // 复选框列
+                html += `
+                    <td>
+                        <input type="checkbox" class="table-checkbox" data-id="${id}" ${isSelected ? 'checked' : ''}>
+                    </td>
+                `;
+                
+                // 数据列
+                this.columns.forEach(column => {
+                    const field = column.field;
+                    const value = item[field];
+                    let cellContent = value;
+                    
+                    if (column.formatter) {
+                        cellContent = column.formatter(value, item, column);
+                    }
+                    
+                    html += `<td>${cellContent}</td>`;
+                });
+                
+                html += '</tr>';
+                return html;
+            }
+            
+            renderPagination() {
+                // 这里可以集成之前创建的分页组件
+                if (this.tablePagination) {
+                    // 简单的分页实现，实际项目中可以替换为完整的分页组件
+                    const totalPages = Math.ceil(this.totalRecords / this.pageSize);
+                    
+                    let html = `
+                        <nav>
+                            <ul class="pagination pagination-sm">
+                                <li class="page-item ${this.currentPage === 1 ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" data-page="prev">上一页</a>
+                                </li>
+                    `;
+                    
+                    // 页码按钮
+                    for (let i = 1; i <= totalPages; i++) {
+                        if (i === 1 || i === totalPages || (i >= this.currentPage - 1 && i <= this.currentPage + 1)) {
+                            html += `
+                                <li class="page-item ${i === this.currentPage ? 'active' : ''}">
+                                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                                </li>
+                            `;
+                        } else if (i === this.currentPage - 2 || i === this.currentPage + 2) {
+                            html += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                        }
+                    }
+                    
+                    html += `
+                                <li class="page-item ${this.currentPage === totalPages ? 'disabled' : ''}">
+                                    <a class="page-link" href="#" data-page="next">下一页</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    `;
+                    
+                    this.tablePagination.innerHTML = html;
+                    
+                    // 绑定分页事件
+                    this.tablePagination.querySelectorAll('.page-link').forEach(link => {
+                        link.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            const page = e.target.dataset.page;
+                            this.handlePageChange(page);
+                        });
+                    });
+                }
+            }
+            
+            updateInfo() {
+                if (this.totalRecordsElement) {
+                    this.totalRecordsElement.textContent = this.totalRecords;
+                }
+                if (this.currentPageElement) {
+                    this.currentPageElement.textContent = this.currentPage;
+                }
+            }
+            
+            updateSelection() {
+                // 更新全选复选框状态
+                if (this.selectAllCheckbox) {
+                    const allChecked = this.data.length > 0 && this.selection.size === this.data.length;
+                    const indeterminate = this.selection.size > 0 && this.selection.size < this.data.length;
+                    
+                    this.selectAllCheckbox.checked = allChecked;
+                    this.selectAllCheckbox.indeterminate = indeterminate;
+                }
+                
+                // 更新行选中状态
+                this.tableBody.querySelectorAll('tr').forEach(row => {
+                    const id = row.dataset.id;
+                    if (id) {
+                        row.classList.toggle('selected', this.selection.has(id));
+                        const checkbox = row.querySelector('.table-checkbox');
+                        if (checkbox) {
+                            checkbox.checked = this.selection.has(id);
+                        }
+                    }
+                });
+                
+                // 更新操作按钮状态
+                const exportBtn = document.getElementById('exportBtn');
+                const deleteBtn = document.getElementById('deleteBtn');
+                
+                if (exportBtn) {
+                    exportBtn.disabled = this.selection.size === 0;
+                }
+                if (deleteBtn) {
+                    deleteBtn.disabled = this.selection.size === 0;
+                }
+            }
+            
+            handleSelectAll(checked) {
+                this.selection.clear();
+                
+                if (checked) {
+                    this.data.forEach(item => {
+                        const id = item.id || item.id || '';
+                        if (id) {
+                            this.selection.add(id);
+                        }
+                    });
+                }
+                
+                this.updateSelection();
+            }
+            
+            handleRowClick(id) {
+                // 切换行选中状态
+                if (this.selection.has(id)) {
+                    this.selection.delete(id);
+                } else {
+                    this.selection.add(id);
+                }
+                
+                this.updateSelection();
+                this.onRowClick(id, this.selection);
+            }
+            
+            handleAction(action, id) {
+                this.onAction(action, id);
+            }
+            
+            handleSort(field) {
+                if (this.sortField === field) {
+                    if (this.sortOrder === 'asc') {
+                        this.sortOrder = 'desc';
+                    } else if (this.sortOrder === 'desc') {
+                        this.sortOrder = '';
+                        this.sortField = '';
+                    } else {
+                        this.sortOrder = 'asc';
+                    }
+                } else {
+                    this.sortField = field;
+                    this.sortOrder = 'asc';
+                }
+                
+                // 更新表头排序状态
+                const sortableHeaders = this.table.querySelectorAll('.sortable');
+                sortableHeaders.forEach(header => {
+                    header.classList.remove('asc', 'desc');
+                    if (header.dataset.field === field && this.sortOrder) {
+                        header.classList.add(this.sortOrder);
+                    }
+                });
+                
+                this.onSort(this.sortField, this.sortOrder);
+            }
+            
+            handlePageChange(page) {
+                const totalPages = Math.ceil(this.totalRecords / this.pageSize);
+                let newPage = this.currentPage;
+                
+                if (page === 'prev') {
+                    newPage = Math.max(1, this.currentPage - 1);
+                } else if (page === 'next') {
+                    newPage = Math.min(totalPages, this.currentPage + 1);
+                } else {
+                    newPage = parseInt(page);
+                }
+                
+                if (newPage !== this.currentPage) {
+                    this.currentPage = newPage;
+                    this.onPageChange(this.currentPage, this.pageSize);
+                }
+            }
+            
+            setData(data, totalRecords) {
+                this.data = data || [];
+                this.totalRecords = totalRecords || 0;
+                this.selection.clear();
+                this.render();
+            }
+            
+            setPage(page) {
+                this.currentPage = page;
+                this.renderPagination();
+                this.updateInfo();
+            }
+            
+            setPageSize(size) {
+                this.pageSize = size;
+                this.currentPage = 1;
+                this.renderPagination();
+                this.updateInfo();
+            }
+            
+            getSelectedIds() {
+                return Array.from(this.selection);
+            }
+            
+            clearSelection() {
+                this.selection.clear();
+                this.updateSelection();
+            }
+            
+            selectAll() {
+                this.handleSelectAll(true);
+            }
+            
+            deselectAll() {
+                this.handleSelectAll(false);
+            }
+            
+            // 默认格式化函数
+            statusFormatter(value) {
+                const statusMap = {
+                    'active': '<span class="badge badge-success">启用</span>',
+                    'inactive': '<span class="badge badge-danger">禁用</span>',
+                    'pending': '<span class="badge badge-warning">待处理</span>',
+                    'approved': '<span class="badge badge-info">已批准</span>',
+                    'rejected': '<span class="badge badge-danger">已拒绝</span>',
+                    'normal': '<span class="badge badge-success">正常</span>',
+                    'warning': '<span class="badge badge-warning">警告</span>',
+                    'error': '<span class="badge badge-danger">错误</span>'
+                };
+                
+                return statusMap[value] || `<span class="badge badge-secondary">${value}</span>`;
+            }
+            
+            dateFormatter(value) {
+                if (!value) return '';
+                
+                const date = new Date(value);
+                return date.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            actionsFormatter(value, item) {
+                const id = item.id || item.id || '';
+                return `
+                    <div class="table-actions-cell">
+                        <button type="button" class="btn btn-primary btn-sm" data-action="view" title="查看">
+                            <i class="fa fa-eye"></i>
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" data-action="edit" title="编辑">
+                            <i class="fa fa-edit"></i>
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" data-action="delete" title="删除">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }
+            
+            showLoading() {
+                this.tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="${this.columns.length + 1}" class="table-loading">
+                            <i class="fa fa-spinner fa-spin"></i>
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            hideLoading() {
+                this.renderTableBody();
+            }
+        }
+        
+        // 将TableManager暴露到全局作用域
+        window.TableManager = TableManager;
+        
+        // 默认表格配置
+        window.defaultTableOptions = {
+            tableId: 'dataTable',
+            columns: [],
+            data: [],
+            totalRecords: 0,
+            currentPage: 1,
+            pageSize: 10,
+            sortField: '',
+            sortOrder: '',
+            onRowClick: function(id, selection) {
+                console.log('Row clicked:', id, 'Selection:', selection);
+            },
+            onAction: function(action, id) {
+                console.log('Action:', action, 'ID:', id);
+            },
+            onSort: function(field, order) {
+                console.log('Sort:', field, order);
+            },
+            onPageChange: function(page, size) {
+                console.log('Page change:', page, size);
+            }
+        };
+    </script>
+</body>
+</html>

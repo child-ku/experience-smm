@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.essm.mapper.AssetApplyMapper">
+    
+    <resultMap id="assetApplyResultMap" type="com.essm.entity.AssetApply">
+        <id column="id" property="id"/>
+        <result column="asset_id" property="assetId"/>
+        <result column="applicant_id" property="applicantId"/>
+        <result column="apply_type" property="applyType"/>
+        <result column="apply_quantity" property="applyQuantity"/>
+        <result column="apply_reason" property="applyReason"/>
+        <result column="apply_date" property="applyDate"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approval_status" property="approvalStatus"/>
+        <result column="approval_opinion" property="approvalOpinion"/>
+        <result column="approval_date" property="approvalDate"/>
+        <result column="handover_date" property="handoverDate"/>
+        <result column="handover_person" property="handoverPerson"/>
+        <result column="receiver_person" property="receiverPerson"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    
+    <select id="findById" parameterType="int" resultMap="assetApplyResultMap">
+        SELECT * FROM asset_apply WHERE id = #{id}
+    </select>
+    
+    <select id="findAll" resultMap="assetApplyResultMap">
+        SELECT * FROM asset_apply ORDER BY create_time DESC
+    </select>
+    
+    <select id="findByApplicantId" parameterType="int" resultMap="assetApplyResultMap">
+        SELECT * FROM asset_apply WHERE applicant_id = #{applicantId} ORDER BY create_time DESC
+    </select>
+    
+    <select id="findByApproverDepartment" parameterType="int" resultMap="assetApplyResultMap">
+        SELECT aa.* FROM asset_apply aa
+        JOIN user u ON aa.applicant_id = u.id
+        WHERE u.department_id = #{departmentId} AND aa.approval_status = 'pending' ORDER BY aa.create_time DESC
+    </select>
+    
+    <select id="findByCondition" parameterType="map" resultMap="assetApplyResultMap">
+        SELECT aa.* FROM asset_apply aa
+        LEFT JOIN asset_info ai ON aa.asset_id = ai.id
+        LEFT JOIN user u ON aa.applicant_id = u.id
+        WHERE 1=1
+        <if test="assetName != null and assetName != ''">
+            AND ai.asset_name LIKE CONCAT('%', #{assetName}, '%')
+        </if>
+        <if test="applicantName != null and applicantName != ''">
+            AND u.username LIKE CONCAT('%', #{applicantName}, '%')
+        </if>
+        <if test="approvalStatus != null and approvalStatus != ''">
+            AND aa.approval_status = #{approvalStatus}
+        </if>
+        ORDER BY aa.create_time DESC
+    </select>
+    
+    <insert id="insert" parameterType="com.essm.entity.AssetApply">
+        INSERT INTO asset_apply (asset_id, applicant_id, apply_type, apply_quantity, apply_reason, apply_date, approver_id, approval_status, approval_opinion, approval_date, handover_date, handover_person, receiver_person, status, create_time, update_time)
+        VALUES (#{assetId}, #{applicantId}, #{applyType}, #{applyQuantity}, #{applyReason}, #{applyDate}, #{approverId}, #{approvalStatus}, #{approvalOpinion}, #{approvalDate}, #{handoverDate}, #{handoverPerson}, #{receiverPerson}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+    
+    <update id="update" parameterType="com.essm.entity.AssetApply">
+        UPDATE asset_apply 
+        SET asset_id = #{assetId}, applicant_id = #{applicantId}, apply_type = #{applyType}, apply_quantity = #{applyQuantity}, apply_reason = #{applyReason}, apply_date = #{applyDate}, approver_id = #{approverId}, approval_status = #{approvalStatus}, approval_opinion = #{approvalOpinion}, approval_date = #{approvalDate}, handover_date = #{handoverDate}, handover_person = #{handoverPerson}, receiver_person = #{receiverPerson}, status = #{status}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="delete" parameterType="int">
+        DELETE FROM asset_apply WHERE id = #{id}
+    </delete>
+</mapper>

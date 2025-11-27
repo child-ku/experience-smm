@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.essm.mapper.AssetCategoryMapper">
+    
+    <resultMap id="assetCategoryResultMap" type="com.essm.entity.AssetCategory">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="level" property="level"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    
+    <select id="findById" parameterType="int" resultMap="assetCategoryResultMap">
+        SELECT * FROM asset_category WHERE id = #{id}
+    </select>
+    
+    <select id="findAll" resultMap="assetCategoryResultMap">
+        SELECT * FROM asset_category ORDER BY level, name
+    </select>
+    
+    <insert id="insert" parameterType="com.essm.entity.AssetCategory">
+        INSERT INTO asset_category (name, description, parent_id, level, create_time, update_time)
+        VALUES (#{name}, #{description}, #{parentId}, #{level}, #{createTime}, #{updateTime})
+    </insert>
+    
+    <update id="update" parameterType="com.essm.entity.AssetCategory">
+        UPDATE asset_category 
+        SET name = #{name}, description = #{description}, parent_id = #{parentId}, level = #{level}, update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="delete" parameterType="int">
+        DELETE FROM asset_category WHERE id = #{id}
+    </delete>
+</mapper>
