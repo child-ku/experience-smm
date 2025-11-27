@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.contract.mapper.ContractAttachmentMapper">
+
+    <resultMap id="attachmentResultMap" type="ContractAttachment">
+        <id property="id" column="id"/>
+        <result property="contractId" column="contract_id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="filePath" column="file_path"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="uploadTime" column="upload_time"/>
+        <result property="uploadUserId" column="upload_user_id"/>
+    </resultMap>
+
+    <select id="findByContractId" parameterType="int" resultMap="attachmentResultMap">
+        SELECT * FROM contract_attachment WHERE contract_id = #{contractId}
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="attachmentResultMap">
+        SELECT * FROM contract_attachment WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="ContractAttachment">
+        INSERT INTO contract_attachment (contract_id, file_name, file_path, file_size, upload_user_id, upload_time)
+        VALUES (#{contractId}, #{fileName}, #{filePath}, #{fileSize}, #{uploadUserId}, NOW())
+    </insert>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM contract_attachment WHERE id = #{id}
+    </delete>
+</mapper>

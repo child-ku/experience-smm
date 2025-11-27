@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.contract.mapper.ContractApprovalMapper">
+
+    <resultMap id="approvalResultMap" type="ContractApproval">
+        <id property="id" column="id"/>
+        <result property="contractId" column="contract_id"/>
+        <result property="approverId" column="approver_id"/>
+        <result property="approvalOpinion" column="approval_opinion"/>
+        <result property="approvalResult" column="approval_result"/>
+        <result property="approvalTime" column="approval_time"/>
+        <result property="approvalOrder" column="approval_order"/>
+    </resultMap>
+
+    <select id="findByContractId" parameterType="int" resultMap="approvalResultMap">
+        SELECT * FROM contract_approval WHERE contract_id = #{contractId} ORDER BY approval_order
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="approvalResultMap">
+        SELECT * FROM contract_approval WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="ContractApproval">
+        INSERT INTO contract_approval (contract_id, approver_id, approval_opinion, approval_result, approval_order, approval_time)
+        VALUES (#{contractId}, #{approverId}, #{approvalOpinion}, #{approvalResult}, #{approvalOrder}, NOW())
+    </insert>
+
+    <update id="update" parameterType="ContractApproval">
+        UPDATE contract_approval SET
+            approval_opinion = #{approvalOpinion},
+            approval_result = #{approvalResult},
+            approval_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>

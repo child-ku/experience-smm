@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.contract.mapper.ContractMapper">
+
+    <resultMap id="contractResultMap" type="Contract">
+        <id property="id" column="id"/>
+        <result property="contractNo" column="contract_no"/>
+        <result property="contractName" column="contract_name"/>
+        <result property="contractType" column="contract_type"/>
+        <result property="signingObject" column="signing_object"/>
+        <result property="contractAmount" column="contract_amount"/>
+        <result property="signingDate" column="signing_date"/>
+        <result property="effectiveDate" column="effective_date"/>
+        <result property="expireDate" column="expire_date"/>
+        <result property="mainClauses" column="main_clauses"/>
+        <result property="deliveryContent" column="delivery_content"/>
+        <result property="serviceStandard" column="service_standard"/>
+        <result property="liability" column="liability"/>
+        <result property="status" column="status"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="contractResultMap">
+        SELECT * FROM contract
+    </select>
+
+    <select id="findByCreatorId" parameterType="int" resultMap="contractResultMap">
+        SELECT * FROM contract WHERE creator_id = #{creatorId}
+    </select>
+
+    <select id="findByDepartment" parameterType="string" resultMap="contractResultMap">
+        SELECT c.* FROM contract c
+        JOIN sys_user u ON c.creator_id = u.id
+        WHERE u.department = #{department}
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="contractResultMap">
+        SELECT * FROM contract WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="Contract">
+        INSERT INTO contract (
+            contract_no, contract_name, contract_type, signing_object, contract_amount,
+            signing_date, effective_date, expire_date, main_clauses, delivery_content,
+            service_standard, liability, status, creator_id, create_time
+        ) VALUES (
+            #{contractNo}, #{contractName}, #{contractType}, #{signingObject}, #{contractAmount},
+            #{signingDate}, #{effectiveDate}, #{expireDate}, #{mainClauses}, #{deliveryContent},
+            #{serviceStandard}, #{liability}, #{status}, #{creatorId}, NOW()
+        )
+    </insert>
+
+    <update id="update" parameterType="Contract">
+        UPDATE contract SET
+            contract_no = #{contractNo},
+            contract_name = #{contractName},
+            contract_type = #{contractType},
+            signing_object = #{signingObject},
+            contract_amount = #{contractAmount},
+            signing_date = #{signingDate},
+            effective_date = #{effectiveDate},
+            expire_date = #{expireDate},
+            main_clauses = #{mainClauses},
+            delivery_content = #{deliveryContent},
+            service_standard = #{serviceStandard},
+            liability = #{liability},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM contract WHERE id = #{id}
+    </delete>
+</mapper>
