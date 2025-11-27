@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .search-container {
+            background-color: white;
+            border-radius: 0.375rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .search-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #343a40;
+            margin: 0;
+        }
+        .search-toggle {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .search-toggle:hover {
+            color: #007bff;
+        }
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            margin-bottom: 0;
+        }
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+        .form-control, .form-select {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .search-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+            border-color: #545b62;
+        }
+        .btn-outline-secondary {
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: white;
+        }
+        .date-range {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .date-range .form-control {
+            flex: 1;
+        }
+        .search-advanced {
+            display: none;
+        }
+        .search-advanced.show {
+            display: block;
+        }
+        .search-icon {
+            position: relative;
+        }
+        .search-icon i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        .search-icon .form-control {
+            padding-left: 2rem;
+        }
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .filter-tag {
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 1rem;
+            padding: 0.25rem 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+        .filter-tag .tag-name {
+            font-weight: 500;
+        }
+        .filter-tag .tag-value {
+            color: #6c757d;
+        }
+        .filter-tag .tag-remove {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+            padding: 0;
+            width: 1rem;
+            height: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .filter-tag .tag-remove:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <div class="search-header">
+            <h5 class="search-title">
+                <i class="fa fa-search"></i> 搜索条件
+            </h5>
+            <button class="search-toggle" id="toggleAdvanced" title="高级搜索">
+                <i class="fa fa-chevron-down"></i>
+            </button>
+        </div>
+        
+        <div class="filter-tags" id="filterTags"></div>
+        
+        <form id="searchForm">
+            <!-- 基本搜索条件 -->
+            <div class="search-basic">
+                <div class="search-form">
+                    <div class="form-group search-icon">
+                        <label for="searchKeyword" class="form-label">关键词</label>
+                        <input type="text" class="form-control" id="searchKeyword" name="keyword" placeholder="输入关键词搜索">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchStatus" class="form-label">状态</label>
+                        <select class="form-select" id="searchStatus" name="status">
+                            <option value="">全部状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 高级搜索条件 -->
+            <div class="search-advanced" id="searchAdvanced">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="searchStartDate" class="form-label">开始日期</label>
+                        <input type="date" class="form-control" id="searchStartDate" name="startDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchEndDate" class="form-label">结束日期</label>
+                        <input type="date" class="form-control" id="searchEndDate" name="endDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchUser" class="form-label">操作用户</label>
+                        <select class="form-select" id="searchUser" name="userId">
+                            <option value="">全部用户</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="searchDepartment" class="form-label">所属部门</label>
+                        <select class="form-select" id="searchDepartment" name="departmentId">
+                            <option value="">全部部门</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="search-buttons">
+                <button type="button" class="btn btn-outline-secondary" id="resetBtn">
+                    <i class="fa fa-refresh"></i> 重置
+                </button>
+                <button type="submit" class="btn btn-primary" id="searchBtn">
+                    <i class="fa fa-search"></i> 搜索
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 搜索管理器
+        class SearchManager {
+            constructor(options) {
+                this.formId = options.formId || 'searchForm';
+                this.onSearch = options.onSearch || function() {};
+                this.onReset = options.onReset || function() {};
+                this.advancedSearchEnabled = options.advancedSearchEnabled || false;
+                this.filterTagsEnabled = options.filterTagsEnabled || false;
+                
+                this.init();
+            }
+            
+            init() {
+                this.form = document.getElementById(this.formId);
+                this.initElements();
+                this.bindEvents();
+                
+                if (this.advancedSearchEnabled) {
+                    this.showAdvancedSearch();
+                }
+            }
+            
+            initElements() {
+                this.toggleAdvancedBtn = document.getElementById('toggleAdvanced');
+                this.searchAdvanced = document.getElementById('searchAdvanced');
+                this.resetBtn = document.getElementById('resetBtn');
+                this.searchBtn = document.getElementById('searchBtn');
+                this.filterTags = document.getElementById('filterTags');
+            }
+            
+            bindEvents() {
+                // 高级搜索切换
+                if (this.toggleAdvancedBtn && this.searchAdvanced) {
+                    this.toggleAdvancedBtn.addEventListener('click', () => {
+                        this.toggleAdvancedSearch();
+                    });
+                }
+                
+                // 表单提交
+                if (this.form) {
+                    this.form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.handleSearch();
+                    });
+                }
+                
+                // 重置按钮
+                if (this.resetBtn) {
+                    this.resetBtn.addEventListener('click', () => {
+                        this.handleReset();
+                    });
+                }
+            }
+            
+            toggleAdvancedSearch() {
+                if (this.searchAdvanced) {
+                    this.searchAdvanced.classList.toggle('show');
+                    const icon = this.toggleAdvancedBtn.querySelector('i');
+                    if (this.searchAdvanced.classList.contains('show')) {
+                        icon.classList.remove('fa-chevron-down');
+                        icon.classList.add('fa-chevron-up');
+                    } else {
+                        icon.classList.remove('fa-chevron-up');
+                        icon.classList.add('fa-chevron-down');
+                    }
+                }
+            }
+            
+            showAdvancedSearch() {
+                if (this.searchAdvanced) {
+                    this.searchAdvanced.classList.add('show');
+                    const icon = this.toggleAdvancedBtn.querySelector('i');
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                }
+            }
+            
+            hideAdvancedSearch() {
+                if (this.searchAdvanced) {
+                    this.searchAdvanced.classList.remove('show');
+                    const icon = this.toggleAdvancedBtn.querySelector('i');
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            }
+            
+            handleSearch() {
+                const formData = this.getFormData();
+                
+                if (this.filterTagsEnabled) {
+                    this.updateFilterTags(formData);
+                }
+                
+                this.onSearch(formData);
+            }
+            
+            handleReset() {
+                if (this.form) {
+                    this.form.reset();
+                }
+                
+                if (this.filterTagsEnabled) {
+                    this.clearFilterTags();
+                }
+                
+                this.onReset();
+            }
+            
+            getFormData() {
+                const formData = {};
+                
+                if (this.form) {
+                    const inputs = this.form.querySelectorAll('input, select, textarea');
+                    inputs.forEach(input => {
+                        if (input.name && input.value.trim() !== '') {
+                            formData[input.name] = input.value.trim();
+                        }
+                    });
+                }
+                
+                return formData;
+            }
+            
+            setFormData(data) {
+                if (!this.form || !data) return;
+                
+                Object.keys(data).forEach(key => {
+                    const input = this.form.querySelector(`[name="${key}"]`);
+                    if (input) {
+                        input.value = data[key];
+                    }
+                });
+                
+                if (this.filterTagsEnabled) {
+                    this.updateFilterTags(data);
+                }
+            }
+            
+            updateFilterTags(data) {
+                if (!this.filterTagsEnabled || !this.filterTags) return;
+                
+                this.filterTags.innerHTML = '';
+                
+                Object.keys(data).forEach(key => {
+                    const label = this.getFieldLabel(key);
+                    const value = data[key];
+                    
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `
+                        <span class="tag-name">${label}:</span>
+                        <span class="tag-value">${value}</span>
+                        <button type="button" class="tag-remove" data-key="${key}">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    `;
+                    
+                    // 移除标签事件
+                    const removeBtn = tag.querySelector('.tag-remove');
+                    removeBtn.addEventListener('click', () => {
+                        this.removeFilter(key);
+                    });
+                    
+                    this.filterTags.appendChild(tag);
+                });
+            }
+            
+            clearFilterTags() {
+                if (this.filterTags) {
+                    this.filterTags.innerHTML = '';
+                }
+            }
+            
+            removeFilter(key) {
+                // 清除对应的表单字段
+                const input = this.form.querySelector(`[name="${key}"]`);
+                if (input) {
+                    input.value = '';
+                }
+                
+                // 重新搜索
+                this.handleSearch();
+            }
+            
+            getFieldLabel(fieldName) {
+                // 根据字段名返回对应的标签
+                const labels = {
+                    keyword: '关键词',
+                    status: '状态',
+                    startDate: '开始日期',
+                    endDate: '结束日期',
+                    userId: '操作用户',
+                    departmentId: '所属部门',
+                    name: '名称',
+                    code: '编码',
+                    type: '类型',
+                    categoryId: '分类'
+                };
+                
+                return labels[fieldName] || fieldName;
+            }
+            
+            disable() {
+                if (this.searchBtn) {
+                    this.searchBtn.disabled = true;
+                    this.searchBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 搜索中...';
+                }
+            }
+            
+            enable() {
+                if (this.searchBtn) {
+                    this.searchBtn.disabled = false;
+                    this.searchBtn.innerHTML = '<i class="fa fa-search"></i> 搜索';
+                }
+            }
+            
+            addField(fieldConfig) {
+                // 动态添加搜索字段
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+                
+                let fieldHtml = `<label for="${fieldConfig.name}" class="form-label">${fieldConfig.label}</label>`;
+                
+                switch (fieldConfig.type) {
+                    case 'text':
+                        fieldHtml += `<input type="text" class="form-control" id="${fieldConfig.name}" name="${fieldConfig.name}" placeholder="${fieldConfig.placeholder || ''}">`;
+                        break;
+                    case 'select':
+                        fieldHtml += `<select class="form-select" id="${fieldConfig.name}" name="${fieldConfig.name}">`;
+                        if (fieldConfig.options) {
+                            fieldConfig.options.forEach(option => {
+                                fieldHtml += `<option value="${option.value}">${option.label}</option>`;
+                            });
+                        }
+                        fieldHtml += `</select>`;
+                        break;
+                    case 'date':
+                        fieldHtml += `<input type="date" class="form-control" id="${fieldConfig.name}" name="${fieldConfig.name}">`;
+                        break;
+                    case 'daterange':
+                        fieldHtml += `
+                            <div class="date-range">
+                                <input type="date" class="form-control" id="${fieldConfig.name}Start" name="${fieldConfig.name}Start" placeholder="开始日期">
+                                <input type="date" class="form-control" id="${fieldConfig.name}End" name="${fieldConfig.name}End" placeholder="结束日期">
+                            </div>
+                        `;
+                        break;
+                }
+                
+                formGroup.innerHTML = fieldHtml;
+                
+                // 默认添加到高级搜索区域
+                if (this.searchAdvanced) {
+                    this.searchAdvanced.querySelector('.search-form').appendChild(formGroup);
+                }
+            }
+        }
+        
+        // 将SearchManager暴露到全局作用域
+        window.SearchManager = SearchManager;
+        
+        // 默认搜索配置
+        window.defaultSearchOptions = {
+            formId: 'searchForm',
+            advancedSearchEnabled: false,
+            filterTagsEnabled: true,
+            onSearch: function(formData) {
+                console.log('Searching with data:', formData);
+            },
+            onReset: function() {
+                console.log('Search form reset');
+            }
+        };
+    </script>
+</body>
+</html>

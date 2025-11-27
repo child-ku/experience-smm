@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加载组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        /* 全屏加载 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .loading-spinner i {
+            font-size: 3rem;
+            color: #007bff;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-spinner-text {
+            font-size: 1.1rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        /* 局部加载 */
+        .loading-container {
+            position: relative;
+        }
+        
+        .loading-container.loading {
+            pointer-events: none;
+        }
+        
+        .loading-container.loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: inherit;
+            z-index: 10;
+        }
+        
+        .loading-container.loading::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            margin: -15px 0 0 -15px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 11;
+        }
+        
+        /* 加载按钮 */
+        .btn.loading {
+            pointer-events: none;
+            position: relative;
+        }
+        
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            margin: -8px 0 0 -8px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        .btn.loading span {
+            visibility: hidden;
+        }
+        
+        /* 加载动画 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 脉冲动画 */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .loading-pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        /* 弹跳动画 */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .loading-bounce {
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        /* 波浪动画 */
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-20px); }
+            100% { transform: translateX(0); }
+        }
+        
+        .loading-wave {
+            animation: wave 1.5s ease-in-out infinite;
+        }
+        
+        /* 加载条 */
+        .loading-bar {
+            width: 100%;
+            height: 4px;
+            background-color: #f3f3f3;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .loading-bar-progress {
+            height: 100%;
+            background-color: #007bff;
+            border-radius: 2px;
+            animation: loadingBar 2s ease-in-out infinite;
+        }
+        
+        @keyframes loadingBar {
+            0% { width: 0%; left: 0%; }
+            50% { width: 100%; left: 0%; }
+            100% { width: 0%; left: 100%; }
+        }
+        
+        /* 骨架屏 */
+        .skeleton {
+            background-color: #f3f3f3;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .skeleton::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: skeletonLoading 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes skeletonLoading {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .skeleton-text {
+            height: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .skeleton-text:last-child {
+            margin-bottom: 0;
+        }
+        
+        .skeleton-image {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 1rem;
+        }
+        
+        .skeleton-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+        
+        /* 加载提示 */
+        .loading-toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .loading-toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-toast i {
+            font-size: 1.2rem;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-toast-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        /* 加载图标 */
+        .loading-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .loading-spinner {
+                padding: 1.5rem;
+            }
+            
+            .loading-spinner i {
+                font-size: 2.5rem;
+            }
+            
+            .loading-spinner-text {
+                font-size: 1rem;
+            }
+            
+            .loading-toast {
+                bottom: 1rem;
+                padding: 0.75rem 1.25rem;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 全屏加载示例 -->
+    <div class="loading-overlay" id="fullscreenLoading">
+        <div class="loading-spinner">
+            <i class="fa fa-spinner fa-spin"></i>
+            <span class="loading-spinner-text">正在加载中...</span>
+        </div>
+    </div>
+    
+    <!-- 局部加载示例 -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card loading-container" id="partialLoading">
+                    <div class="card-body">
+                        <h5 class="card-title">局部加载示例</h5>
+                        <p class="card-text">这是一个局部加载的示例，点击按钮可以显示加载状态。</p>
+                        <button type="button" class="btn btn-primary" onclick="togglePartialLoading()">
+                            显示加载状态
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">加载按钮示例</h5>
+                        <p class="card-text">这是一个加载按钮的示例，点击按钮可以显示加载状态。</p>
+                        <button type="button" class="btn btn-success" id="loadingButton" onclick="toggleLoadingButton()">
+                            <span>提交表单</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">加载条示例</h5>
+                        <div class="loading-bar">
+                            <div class="loading-bar-progress"></div>
+                        </div>
+                        <p class="card-text">这是一个加载条的示例，可以用于显示页面加载进度。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">骨架屏示例</h5>
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-text" style="width: 80%;"></div>
+                        <div class="skeleton-text" style="width: 60%;"></div>
+                        <div class="skeleton-text" style="width: 70%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">加载提示示例</h5>
+                        <p class="card-text">这是一个加载提示的示例，点击按钮可以显示加载提示。</p>
+                        <button type="button" class="btn btn-info" onclick="showLoadingToast()">
+                            显示加载提示
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">各种加载动画示例</h5>
+                        <div class="d-flex justify-content-around mb-3">
+                            <i class="fa fa-spinner fa-spin" style="font-size: 2rem; color: #007bff;"></i>
+                            <i class="fa fa-circle-o-notch fa-spin" style="font-size: 2rem; color: #28a745;"></i>
+                            <i class="fa fa-refresh fa-spin" style="font-size: 2rem; color: #ffc107;"></i>
+                            <i class="fa fa-cog fa-spin" style="font-size: 2rem; color: #dc3545;"></i>
+                        </div>
+                        <div class="d-flex justify-content-around">
+                            <i class="fa fa-spinner loading-pulse" style="font-size: 2rem; color: #007bff;"></i>
+                            <i class="fa fa-arrow-up loading-bounce" style="font-size: 2rem; color: #28a745;"></i>
+                            <i class="fa fa-arrow-left loading-wave" style="font-size: 2rem; color: #ffc107;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载提示示例 -->
+    <div class="loading-toast" id="loadingToast">
+        <i class="fa fa-spinner fa-spin"></i>
+        <span class="loading-toast-text">正在处理中...</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 加载管理器
+        class LoadingManager {
+            constructor() {
+                this.loadingCount = 0;
+                this.fullscreenLoading = document.getElementById('fullscreenLoading');
+                this.loadingToast = document.getElementById('loadingToast');
+                
+                // 如果全屏加载元素不存在，创建一个
+                if (!this.fullscreenLoading) {
+                    this.createFullscreenLoading();
+                }
+                
+                // 如果加载提示元素不存在，创建一个
+                if (!this.loadingToast) {
+                    this.createLoadingToast();
+                }
+            }
+            
+            createFullscreenLoading() {
+                const loadingOverlay = document.createElement('div');
+                loadingOverlay.className = 'loading-overlay';
+                loadingOverlay.id = 'fullscreenLoading';
+                loadingOverlay.innerHTML = `
+                    <div class="loading-spinner">
+                        <i class="fa fa-spinner fa-spin"></i>
+                        <span class="loading-spinner-text">正在加载中...</span>
+                    </div>
+                `;
+                document.body.appendChild(loadingOverlay);
+                this.fullscreenLoading = loadingOverlay;
+            }
+            
+            createLoadingToast() {
+                const loadingToast = document.createElement('div');
+                loadingToast.className = 'loading-toast';
+                loadingToast.id = 'loadingToast';
+                loadingToast.innerHTML = `
+                    <i class="fa fa-spinner fa-spin"></i>
+                    <span class="loading-toast-text">正在处理中...</span>
+                `;
+                document.body.appendChild(loadingToast);
+                this.loadingToast = loadingToast;
+            }
+            
+            // 显示全屏加载
+            showFullscreen(text = '正在加载中...') {
+                this.loadingCount++;
+                
+                if (this.fullscreenLoading) {
+                    const textElement = this.fullscreenLoading.querySelector('.loading-spinner-text');
+                    if (textElement) {
+                        textElement.textContent = text;
+                    }
+                    this.fullscreenLoading.classList.add('show');
+                }
+            }
+            
+            // 隐藏全屏加载
+            hideFullscreen() {
+                this.loadingCount--;
+                
+                if (this.loadingCount <= 0) {
+                    this.loadingCount = 0;
+                    if (this.fullscreenLoading) {
+                        this.fullscreenLoading.classList.remove('show');
+                    }
+                }
+            }
+            
+            // 显示局部加载
+            showPartial(element, text = null) {
+                if (typeof element === 'string') {
+                    element = document.querySelector(element);
+                }
+                
+                if (element) {
+                    element.classList.add('loading');
+                    
+                    // 如果提供了文本，添加到加载状态中
+                    if (text) {
+                        element.setAttribute('data-loading-text', text);
+                    }
+                }
+            }
+            
+            // 隐藏局部加载
+            hidePartial(element) {
+                if (typeof element === 'string') {
+                    element = document.querySelector(element);
+                }
+                
+                if (element) {
+                    element.classList.remove('loading');
+                    element.removeAttribute('data-loading-text');
+                }
+            }
+            
+            // 显示加载按钮
+            showButton(button, text = null) {
+                if (typeof button === 'string') {
+                    button = document.querySelector(button);
+                }
+                
+                if (button) {
+                    button.classList.add('loading');
+                    
+                    // 如果提供了文本，保存原始文本并设置新文本
+                    if (text) {
+                        const span = button.querySelector('span');
+                        if (span) {
+                            span.textContent = text;
+                        }
+                    }
+                }
+            }
+            
+            // 隐藏加载按钮
+            hideButton(button, originalText = null) {
+                if (typeof button === 'string') {
+                    button = document.querySelector(button);
+                }
+                
+                if (button) {
+                    button.classList.remove('loading');
+                    
+                    // 如果提供了原始文本，恢复原始文本
+                    if (originalText) {
+                        const span = button.querySelector('span');
+                        if (span) {
+                            span.textContent = originalText;
+                        }
+                    }
+                }
+            }
+            
+            // 显示加载提示
+            showToast(text = '正在处理中...', duration = 3000) {
+                if (this.loadingToast) {
+                    const textElement = this.loadingToast.querySelector('.loading-toast-text');
+                    if (textElement) {
+                        textElement.textContent = text;
+                    }
+                    this.loadingToast.classList.add('show');
+                    
+                    // 如果提供了持续时间，自动隐藏
+                    if (duration > 0) {
+                        setTimeout(() => {
+                            this.hideToast();
+                        }, duration);
+                    }
+                }
+            }
+            
+            // 隐藏加载提示
+            hideToast() {
+                if (this.loadingToast) {
+                    this.loadingToast.classList.remove('show');
+                }
+            }
+            
+            // 显示骨架屏
+            showSkeleton(container, options = {}) {
+                if (typeof container === 'string') {
+                    container = document.querySelector(container);
+                }
+                
+                if (!container) return;
+                
+                const { 
+                    avatar = false, 
+                    image = false, 
+                    textLines = 3,
+                    avatarSize = '60px',
+                    imageHeight = '200px'
+                } = options;
+                
+                let html = '';
+                
+                // 头像
+                if (avatar) {
+                    html += `<div class="skeleton skeleton-avatar" style="width: ${avatarSize}; height: ${avatarSize};"></div>`;
+                }
+                
+                // 图片
+                if (image) {
+                    html += `<div class="skeleton skeleton-image" style="height: ${imageHeight};"></div>`;
+                }
+                
+                // 文本行
+                for (let i = 0; i < textLines; i++) {
+                    // 随机宽度，模拟真实文本
+                    const width = Math.floor(Math.random() * 30) + 70; // 70-100%
+                    html += `<div class="skeleton skeleton-text" style="width: ${width}%;"></div>`;
+                }
+                
+                container.innerHTML = html;
+            }
+            
+            // 隐藏骨架屏
+            hideSkeleton(container, content) {
+                if (typeof container === 'string') {
+                    container = document.querySelector(container);
+                }
+                
+                if (container && content) {
+                    container.innerHTML = content;
+                }
+            }
+            
+            // 创建加载图标
+            createIcon(size = 20, color = '#007bff') {
+                const icon = document.createElement('div');
+                icon.className = 'loading-icon';
+                icon.style.width = `${size}px`;
+                icon.style.height = `${size}px`;
+                icon.style.borderTopColor = color;
+                return icon;
+            }
+            
+            // 模拟异步加载
+            simulateLoading(duration = 2000, callback = null) {
+                this.showFullscreen();
+                
+                setTimeout(() => {
+                    this.hideFullscreen();
+                    if (callback) {
+                        callback();
+                    }
+                }, duration);
+            }
+            
+            // 重置加载计数
+            reset() {
+                this.loadingCount = 0;
+                if (this.fullscreenLoading) {
+                    this.fullscreenLoading.classList.remove('show');
+                }
+                if (this.loadingToast) {
+                    this.loadingToast.classList.remove('show');
+                }
+            }
+        }
+        
+        // 初始化加载管理器
+        const loadingManager = new LoadingManager();
+        
+        // 将加载管理器暴露到全局作用域
+        window.loadingManager = loadingManager;
+        
+        // 示例函数
+        function toggleFullscreenLoading() {
+            const loadingOverlay = document.getElementById('fullscreenLoading');
+            if (loadingOverlay.classList.contains('show')) {
+                loadingOverlay.classList.remove('show');
+            } else {
+                loadingOverlay.classList.add('show');
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    loadingOverlay.classList.remove('show');
+                }, 3000);
+            }
+        }
+        
+        function togglePartialLoading() {
+            const partialLoading = document.getElementById('partialLoading');
+            if (partialLoading.classList.contains('loading')) {
+                partialLoading.classList.remove('loading');
+            } else {
+                partialLoading.classList.add('loading');
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    partialLoading.classList.remove('loading');
+                }, 3000);
+            }
+        }
+        
+        function toggleLoadingButton() {
+            const loadingButton = document.getElementById('loadingButton');
+            if (loadingButton.classList.contains('loading')) {
+                loadingButton.classList.remove('loading');
+                loadingButton.querySelector('span').textContent = '提交表单';
+            } else {
+                loadingButton.classList.add('loading');
+                // 3秒后自动隐藏
+                setTimeout(() => {
+                    loadingButton.classList.remove('loading');
+                    loadingButton.querySelector('span').textContent = '提交表单';
+                }, 3000);
+            }
+        }
+        
+        function showLoadingToast() {
+            const loadingToast = document.getElementById('loadingToast');
+            loadingToast.classList.add('show');
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                loadingToast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 页面加载时的示例
+        document.addEventListener('DOMContentLoaded', () => {
+            // 模拟页面加载
+            loadingManager.showFullscreen('页面正在加载中...');
+            
+            setTimeout(() => {
+                loadingManager.hideFullscreen();
+                
+                // 显示骨架屏示例
+                const skeletonContainer = document.createElement('div');
+                skeletonContainer.className = 'card';
+                skeletonContainer.innerHTML = `
+                    <div class="card-body">
+                        <h5 class="card-title">动态骨架屏示例</h5>
+                        <div id="dynamicSkeleton"></div>
+                        <button type="button" class="btn btn-primary mt-3" onclick="loadContent()">
+                            加载真实内容
+                        </button>
+                    </div>
+                `;
+                
+                document.querySelector('.container').appendChild(skeletonContainer);
+                
+                // 显示动态骨架屏
+                loadingManager.showSkeleton('#dynamicSkeleton', {
+                    avatar: true,
+                    image: true,
+                    textLines: 4,
+                    avatarSize: '80px',
+                    imageHeight: '250px'
+                });
+            }, 2000);
+        });
+        
+        function loadContent() {
+            const skeletonContainer = document.getElementById('dynamicSkeleton');
+            const realContent = `
+                <div class="d-flex align-items-center mb-3">
+                    <img src="https://via.placeholder.com/80" class="rounded-circle me-3" alt="头像">
+                    <div>
+                        <h6 class="mb-0">张三</h6>
+                        <p class="mb-0 text-muted">资产管理员</p>
+                    </div>
+                </div>
+                <img src="https://via.placeholder.com/400x250" class="img-fluid rounded mb-3" alt="图片">
+                <p>这是真实的内容，骨架屏已经被替换。</p>
+                <p>骨架屏可以提高用户体验，让用户知道内容正在加载中。</p>
+                <p>当真实内容加载完成后，骨架屏会被替换为真实内容。</p>
+            `;
+            
+            loadingManager.hideSkeleton('#dynamicSkeleton', realContent);
+        }
+    </script>
+</body>
+</html>

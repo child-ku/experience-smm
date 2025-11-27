@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表单组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .form-container {
+            background-color: white;
+            border-radius: 0.375rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .form-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .form-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #343a40;
+            margin: 0;
+        }
+        .form-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .form-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #218838;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+            border-color: #545b62;
+        }
+        .btn-outline-secondary {
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: white;
+        }
+        .form-body {
+            padding: 2rem;
+        }
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 0;
+        }
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .form-label.required::after {
+            content: '*';
+            color: #dc3545;
+        }
+        .form-control, .form-select, .form-textarea {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        .form-control:focus, .form-select:focus, .form-textarea:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .form-check-input {
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+        }
+        .form-check-label {
+            margin: 0;
+            cursor: pointer;
+        }
+        .form-radio-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .form-radio {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .form-radio-input {
+            width: 1rem;
+            height: 1rem;
+            cursor: pointer;
+        }
+        .form-radio-label {
+            margin: 0;
+            cursor: pointer;
+        }
+        .form-image-preview {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .form-image-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            overflow: hidden;
+        }
+        .form-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .form-image-remove {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .form-image-remove:hover {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        .form-image-add {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #dee2e6;
+            border-radius: 0.375rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .form-image-add:hover {
+            border-color: #007bff;
+            color: #007bff;
+        }
+        .form-file {
+            display: none;
+        }
+        .form-help-text {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+        .form-error {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        .form-group.error .form-control,
+        .form-group.error .form-select,
+        .form-group.error .form-textarea {
+            border-color: #dc3545;
+        }
+        .form-group.error .form-error {
+            display: block;
+        }
+        .form-group.success .form-control,
+        .form-group.success .form-select,
+        .form-group.success .form-textarea {
+            border-color: #28a745;
+        }
+        .form-progress {
+            margin-bottom: 1.5rem;
+        }
+        .progress {
+            height: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        .progress-bar {
+            background-color: #007bff;
+        }
+        .form-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .form-steps::before {
+            content: '';
+            position: absolute;
+            top: 1.5rem;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #e9ecef;
+            z-index: 1;
+        }
+        .form-steps::after {
+            content: '';
+            position: absolute;
+            top: 1.5rem;
+            left: 0;
+            height: 2px;
+            background-color: #007bff;
+            z-index: 2;
+            transition: width 0.3s;
+        }
+        .form-steps[data-current="1"]::after { width: 0%; }
+        .form-steps[data-current="2"]::after { width: 33.33%; }
+        .form-steps[data-current="3"]::after { width: 66.66%; }
+        .form-steps[data-current="4"]::after { width: 100%; }
+        .form-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            flex: 1;
+        }
+        .form-step-number {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+        .form-step.active .form-step-number {
+            background-color: #007bff;
+            color: white;
+        }
+        .form-step.completed .form-step-number {
+            background-color: #28a745;
+            color: white;
+        }
+        .form-step-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-align: center;
+        }
+        .form-step.active .form-step-label {
+            color: #007bff;
+            font-weight: 600;
+        }
+        .form-step.completed .form-step-label {
+            color: #28a745;
+        }
+        .form-content {}
+        .form-content-step {
+            display: none;
+        }
+        .form-content-step.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <div>
+                <h5 class="form-title">
+                    <i class="fa fa-edit"></i> 表单标题
+                </h5>
+                <p class="form-subtitle">表单描述信息</p>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="backBtn">
+                    <i class="fa fa-arrow-left"></i> 返回
+                </button>
+                <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;">
+                    <i class="fa fa-trash"></i> 删除
+                </button>
+                <button type="button" class="btn btn-primary" id="saveBtn">
+                    <i class="fa fa-save"></i> 保存
+                </button>
+                <button type="button" class="btn btn-success" id="submitBtn">
+                    <i class="fa fa-check"></i> 提交
+                </button>
+            </div>
+        </div>
+        
+        <!-- 分步表单进度条 -->
+        <div class="form-steps" data-current="1">
+            <div class="form-step active">
+                <div class="form-step-number">1</div>
+                <div class="form-step-label">基本信息</div>
+            </div>
+            <div class="form-step">
+                <div class="form-step-number">2</div>
+                <div class="form-step-label">详细信息</div>
+            </div>
+            <div class="form-step">
+                <div class="form-step-number">3</div>
+                <div class="form-step-label">确认提交</div>
+            </div>
+        </div>
+        
+        <div class="form-body">
+            <form id="dataForm">
+                <!-- 表单内容区域 -->
+                <div class="form-content">
+                    <!-- 第一步：基本信息 -->
+                    <div class="form-content-step active" data-step="1">
+                        <div class="form-section">
+                            <h6 class="form-section-title">基本信息</h6>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label required" for="name">名称</label>
+                                    <input type="text" class="form-control" id="name" name="name" placeholder="请输入名称">
+                                    <div class="form-error">名称不能为空</div>
+                                    <div class="form-help-text">请输入完整的名称信息</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="code">编码</label>
+                                    <input type="text" class="form-control" id="code" name="code" placeholder="请输入编码">
+                                    <div class="form-help-text">编码由系统自动生成，也可手动修改</div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="status">状态</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="active">启用</option>
+                                        <option value="inactive">禁用</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="type">类型</label>
+                                    <select class="form-select" id="type" name="type">
+                                        <option value="">请选择类型</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 第二步：详细信息 -->
+                    <div class="form-content-step" data-step="2">
+                        <div class="form-section">
+                            <h6 class="form-section-title">详细信息</h6>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="description">描述</label>
+                                    <textarea class="form-textarea" id="description" name="description" placeholder="请输入描述信息"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="image">图片</label>
+                                    <div class="form-image-preview" id="imagePreview">
+                                        <div class="form-image-add" id="addImageBtn">
+                                            <i class="fa fa-plus"></i>
+                                        </div>
+                                    </div>
+                                    <input type="file" class="form-file" id="imageFile" accept="image/*" multiple>
+                                    <div class="form-help-text">支持JPG、PNG等格式，最大不超过2MB</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 第三步：确认提交 -->
+                    <div class="form-content-step" data-step="3">
+                        <div class="form-section">
+                            <h6 class="form-section-title">确认信息</h6>
+                            <div class="form-row">
+                                <div class="form-group" style="grid-column: 1 / -1;">
+                                    <div class="alert alert-info">
+                                        <i class="fa fa-info-circle"></i> 请确认以下信息是否正确，确认后将无法修改。
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group" style="grid-column: 1 / -1;">
+                                    <table class="table table-bordered">
+                                        <tbody id="confirmTable">
+                                            <!-- 确认信息将动态生成 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 分步表单导航按钮 -->
+                <div class="form-actions" style="justify-content: center; margin-top: 2rem;">
+                    <button type="button" class="btn btn-secondary" id="prevStepBtn" style="display: none;">
+                        <i class="fa fa-arrow-left"></i> 上一步
+                    </button>
+                    <button type="button" class="btn btn-primary" id="nextStepBtn">
+                        下一步 <i class="fa fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 表单管理器
+        class FormManager {
+            constructor(options) {
+                this.formId = options.formId || 'dataForm';
+                this.fields = options.fields || [];
+                this.data = options.data || {};
+                this.mode = options.mode || 'create'; // create, edit, view
+                this.steps = options.steps || [];
+                this.currentStep = options.currentStep || 1;
+                this.validationRules = options.validationRules || {};
+                this.onSave = options.onSave || function() {};
+                this.onSubmit = options.onSubmit || function() {};
+                this.onDelete = options.onDelete || function() {};
+                this.onBack = options.onBack || function() {};
+                this.onStepChange = options.onStepChange || function() {};
+                
+                this.init();
+            }
+            
+            init() {
+                this.form = document.getElementById(this.formId);
+                this.initElements();
+                this.initSteps();
+                this.bindEvents();
+                this.setData(this.data);
+                this.updateMode();
+            }
+            
+            initElements() {
+                this.saveBtn = document.getElementById('saveBtn');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.deleteBtn = document.getElementById('deleteBtn');
+                this.backBtn = document.getElementById('backBtn');
+                this.prevStepBtn = document.getElementById('prevStepBtn');
+                this.nextStepBtn = document.getElementById('nextStepBtn');
+                this.formSteps = document.querySelector('.form-steps');
+                this.formContentSteps = document.querySelectorAll('.form-content-step');
+                this.imagePreview = document.getElementById('imagePreview');
+                this.imageFile = document.getElementById('imageFile');
+                this.addImageBtn = document.getElementById('addImageBtn');
+                this.confirmTable = document.getElementById('confirmTable');
+            }
+            
+            initSteps() {
+                if (this.steps.length === 0) {
+                    // 默认步骤配置
+                    this.steps = [
+                        { step: 1, title: '基本信息', fields: ['name', 'code', 'status', 'type'] },
+                        { step: 2, title: '详细信息', fields: ['description', 'image'] },
+                        { step: 3, title: '确认提交', fields: [] }
+                    ];
+                }
+            }
+            
+            bindEvents() {
+                // 保存按钮
+                if (this.saveBtn) {
+                    this.saveBtn.addEventListener('click', () => {
+                        this.handleSave();
+                    });
+                }
+                
+                // 提交按钮
+                if (this.submitBtn) {
+                    this.submitBtn.addEventListener('click', () => {
+                        this.handleSubmit();
+                    });
+                }
+                
+                // 删除按钮
+                if (this.deleteBtn) {
+                    this.deleteBtn.addEventListener('click', () => {
+                        this.handleDelete();
+                    });
+                }
+                
+                // 返回按钮
+                if (this.backBtn) {
+                    this.backBtn.addEventListener('click', () => {
+                        this.handleBack();
+                    });
+                }
+                
+                // 上一步按钮
+                if (this.prevStepBtn) {
+                    this.prevStepBtn.addEventListener('click', () => {
+                        this.goToStep(this.currentStep - 1);
+                    });
+                }
+                
+                // 下一步按钮
+                if (this.nextStepBtn) {
+                    this.nextStepBtn.addEventListener('click', () => {
+                        this.goToStep(this.currentStep + 1);
+                    });
+                }
+                
+                // 图片上传
+                if (this.addImageBtn && this.imageFile) {
+                    this.addImageBtn.addEventListener('click', () => {
+                        this.imageFile.click();
+                    });
+                    
+                    this.imageFile.addEventListener('change', (e) => {
+                        this.handleImageUpload(e.target.files);
+                    });
+                }
+                
+                // 表单验证
+                this.form.addEventListener('input', (e) => {
+                    this.validateField(e.target);
+                });
+            }
+            
+            setData(data) {
+                this.data = data || {};
+                
+                if (this.form) {
+                    Object.keys(data).forEach(key => {
+                        const field = this.form.querySelector(`[name="${key}"]`);
+                        if (field) {
+                            if (field.type === 'checkbox') {
+                                field.checked = data[key];
+                            } else if (field.type === 'radio') {
+                                const radio = this.form.querySelector(`[name="${key}"][value="${data[key]}"]`);
+                                if (radio) {
+                                    radio.checked = true;
+                                }
+                            } else {
+                                field.value = data[key];
+                            }
+                        }
+                    });
+                }
+                
+                // 更新图片预览
+                if (data.images && this.imagePreview) {
+                    this.renderImagePreview(data.images);
+                }
+                
+                // 更新确认信息
+                if (this.confirmTable) {
+                    this.renderConfirmInfo(data);
+                }
+            }
+            
+            getData() {
+                const formData = new FormData(this.form);
+                const data = {};
+                
+                for (let [key, value] of formData.entries()) {
+                    data[key] = value;
+                }
+                
+                // 添加图片数据
+                if (this.uploadedImages) {
+                    data.images = this.uploadedImages;
+                }
+                
+                return data;
+            }
+            
+            updateMode() {
+                if (this.mode === 'view') {
+                    // 查看模式：禁用所有表单字段
+                    const inputs = this.form.querySelectorAll('input, select, textarea, button');
+                    inputs.forEach(input => {
+                        input.disabled = true;
+                    });
+                    
+                    // 隐藏操作按钮
+                    if (this.saveBtn) this.saveBtn.style.display = 'none';
+                    if (this.submitBtn) this.submitBtn.style.display = 'none';
+                    if (this.deleteBtn) this.deleteBtn.style.display = 'none';
+                    if (this.prevStepBtn) this.prevStepBtn.style.display = 'none';
+                    if (this.nextStepBtn) this.nextStepBtn.style.display = 'none';
+                    if (this.addImageBtn) this.addImageBtn.style.display = 'none';
+                } else if (this.mode === 'edit') {
+                    // 编辑模式：显示删除按钮
+                    if (this.deleteBtn) this.deleteBtn.style.display = 'inline-flex';
+                }
+            }
+            
+            goToStep(step) {
+                if (step < 1 || step > this.steps.length) return;
+                
+                // 验证当前步骤
+                if (!this.validateStep(this.currentStep)) {
+                    return;
+                }
+                
+                this.currentStep = step;
+                
+                // 更新步骤进度
+                if (this.formSteps) {
+                    this.formSteps.dataset.current = step;
+                }
+                
+                // 更新步骤内容
+                this.formContentSteps.forEach(contentStep => {
+                    contentStep.classList.remove('active');
+                    if (contentStep.dataset.step == step) {
+                        contentStep.classList.add('active');
+                    }
+                });
+                
+                // 更新步骤按钮
+                if (this.prevStepBtn && this.nextStepBtn) {
+                    this.prevStepBtn.style.display = step === 1 ? 'none' : 'inline-flex';
+                    this.nextStepBtn.style.display = step === this.steps.length ? 'none' : 'inline-flex';
+                    
+                    if (step === this.steps.length) {
+                        // 最后一步，更新确认信息
+                        if (this.confirmTable) {
+                            this.renderConfirmInfo(this.getData());
+                        }
+                    }
+                }
+                
+                // 更新步骤状态
+                const formStepElements = document.querySelectorAll('.form-step');
+                formStepElements.forEach((stepElement, index) => {
+                    const stepNum = index + 1;
+                    stepElement.classList.remove('active', 'completed');
+                    
+                    if (stepNum === step) {
+                        stepElement.classList.add('active');
+                    } else if (stepNum < step) {
+                        stepElement.classList.add('completed');
+                    }
+                });
+                
+                this.onStepChange(step);
+            }
+            
+            validateStep(step) {
+                const stepConfig = this.steps.find(s => s.step === step);
+                if (!stepConfig || !stepConfig.fields) return true;
+                
+                let isValid = true;
+                stepConfig.fields.forEach(fieldName => {
+                    const field = this.form.querySelector(`[name="${fieldName}"]`);
+                    if (field && !this.validateField(field)) {
+                        isValid = false;
+                    }
+                });
+                
+                return isValid;
+            }
+            
+            validateField(field) {
+                const fieldName = field.name;
+                const rules = this.validationRules[fieldName] || [];
+                const formGroup = field.closest('.form-group');
+                
+                if (!formGroup) return true;
+                
+                formGroup.classList.remove('error', 'success');
+                
+                for (let rule of rules) {
+                    let isValid = true;
+                    let errorMessage = '';
+                    
+                    switch (rule.type) {
+                        case 'required':
+                            if (!field.value.trim()) {
+                                isValid = false;
+                                errorMessage = rule.message || '此字段为必填项';
+                            }
+                            break;
+                        case 'minLength':
+                            if (field.value.length < rule.value) {
+                                isValid = false;
+                                errorMessage = rule.message || `至少需要输入${rule.value}个字符`;
+                            }
+                            break;
+                        case 'maxLength':
+                            if (field.value.length > rule.value) {
+                                isValid = false;
+                                errorMessage = rule.message || `最多只能输入${rule.value}个字符`;
+                            }
+                            break;
+                        case 'pattern':
+                            const regex = new RegExp(rule.value);
+                            if (!regex.test(field.value)) {
+                                isValid = false;
+                                errorMessage = rule.message || '格式不正确';
+                            }
+                            break;
+                        case 'email':
+                            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                            if (!emailRegex.test(field.value)) {
+                                isValid = false;
+                                errorMessage = rule.message || '邮箱格式不正确';
+                            }
+                            break;
+                        case 'phone':
+                            const phoneRegex = /^1[3-9]\d{9}$/;
+                            if (!phoneRegex.test(field.value)) {
+                                isValid = false;
+                                errorMessage = rule.message || '手机号格式不正确';
+                            }
+                            break;
+                    }
+                    
+                    if (!isValid) {
+                        formGroup.classList.add('error');
+                        const errorElement = formGroup.querySelector('.form-error');
+                        if (errorElement) {
+                            errorElement.textContent = errorMessage;
+                        }
+                        return false;
+                    }
+                }
+                
+                formGroup.classList.add('success');
+                return true;
+            }
+            
+            validateForm() {
+                let isValid = true;
+                const inputs = this.form.querySelectorAll('input, select, textarea');
+                
+                inputs.forEach(input => {
+                    if (!this.validateField(input)) {
+                        isValid = false;
+                    }
+                });
+                
+                return isValid;
+            }
+            
+            handleSave() {
+                if (!this.validateForm()) {
+                    return;
+                }
+                
+                const data = this.getData();
+                this.onSave(data);
+            }
+            
+            handleSubmit() {
+                if (!this.validateForm()) {
+                    return;
+                }
+                
+                const data = this.getData();
+                this.onSubmit(data);
+            }
+            
+            handleDelete() {
+                if (confirm('确定要删除这条记录吗？')) {
+                    this.onDelete(this.data.id);
+                }
+            }
+            
+            handleBack() {
+                this.onBack();
+            }
+            
+            handleImageUpload(files) {
+                this.uploadedImages = this.uploadedImages || [];
+                
+                Array.from(files).forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            this.uploadedImages.push({
+                                name: file.name,
+                                url: e.target.result,
+                                file: file
+                            });
+                            this.renderImagePreview(this.uploadedImages);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            renderImagePreview(images) {
+                if (!this.imagePreview) return;
+                
+                this.imagePreview.innerHTML = '';
+                
+                images.forEach((image, index) => {
+                    const imageItem = document.createElement('div');
+                    imageItem.className = 'form-image-item';
+                    imageItem.innerHTML = `
+                        <img src="${image.url}" alt="${image.name}">
+                        <button type="button" class="form-image-remove" data-index="${index}">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    `;
+                    
+                    // 绑定删除事件
+                    const removeBtn = imageItem.querySelector('.form-image-remove');
+                    removeBtn.addEventListener('click', () => {
+                        this.removeImage(index);
+                    });
+                    
+                    this.imagePreview.appendChild(imageItem);
+                });
+                
+                // 添加新图片按钮
+                const addImageBtn = document.createElement('div');
+                addImageBtn.className = 'form-image-add';
+                addImageBtn.innerHTML = '<i class="fa fa-plus"></i>';
+                addImageBtn.addEventListener('click', () => {
+                    this.imageFile.click();
+                });
+                
+                this.imagePreview.appendChild(addImageBtn);
+            }
+            
+            removeImage(index) {
+                if (this.uploadedImages && this.uploadedImages[index]) {
+                    this.uploadedImages.splice(index, 1);
+                    this.renderImagePreview(this.uploadedImages);
+                }
+            }
+            
+            renderConfirmInfo(data) {
+                if (!this.confirmTable) return;
+                
+                this.confirmTable.innerHTML = '';
+                
+                Object.keys(data).forEach(key => {
+                    if (key === 'images') return; // 图片单独处理
+                    
+                    const label = this.getFieldLabel(key);
+                    const value = this.formatValue(key, data[key]);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td style="width: 200px; font-weight: 500;">${label}</td>
+                        <td>${value}</td>
+                    `;
+                    
+                    this.confirmTable.appendChild(row);
+                });
+                
+                // 处理图片
+                if (data.images && data.images.length > 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td style="width: 200px; font-weight: 500;">图片</td>
+                        <td>
+                            <div class="form-image-preview">
+                                ${data.images.map(img => `<img src="${img.url}" alt="${img.name}" style="width: 80px; height: 80px; object-fit: cover; margin-right: 0.5rem;">`).join('')}
+                            </div>
+                        </td>
+                    `;
+                    
+                    this.confirmTable.appendChild(row);
+                }
+            }
+            
+            getFieldLabel(fieldName) {
+                const labels = {
+                    name: '名称',
+                    code: '编码',
+                    status: '状态',
+                    type: '类型',
+                    description: '描述',
+                    images: '图片',
+                    createTime: '创建时间',
+                    updateTime: '更新时间',
+                    creator: '创建人',
+                    updater: '更新人'
+                };
+                
+                return labels[fieldName] || fieldName;
+            }
+            
+            formatValue(fieldName, value) {
+                if (value === null || value === undefined) return '';
+                
+                const formatters = {
+                    status: (val) => {
+                        const statusMap = {
+                            'active': '启用',
+                            'inactive': '禁用',
+                            'pending': '待处理',
+                            'approved': '已批准',
+                            'rejected': '已拒绝'
+                        };
+                        return statusMap[val] || val;
+                    },
+                    createTime: (val) => {
+                        if (!val) return '';
+                        return new Date(val).toLocaleString('zh-CN');
+                    },
+                    updateTime: (val) => {
+                        if (!val) return '';
+                        return new Date(val).toLocaleString('zh-CN');
+                    }
+                };
+                
+                const formatter = formatters[fieldName];
+                return formatter ? formatter(value) : value;
+            }
+            
+            disable() {
+                if (this.saveBtn) this.saveBtn.disabled = true;
+                if (this.submitBtn) this.submitBtn.disabled = true;
+                if (this.deleteBtn) this.deleteBtn.disabled = true;
+                if (this.prevStepBtn) this.prevStepBtn.disabled = true;
+                if (this.nextStepBtn) this.nextStepBtn.disabled = true;
+            }
+            
+            enable() {
+                if (this.saveBtn) this.saveBtn.disabled = false;
+                if (this.submitBtn) this.submitBtn.disabled = false;
+                if (this.deleteBtn) this.deleteBtn.disabled = false;
+                if (this.prevStepBtn) this.prevStepBtn.disabled = false;
+                if (this.nextStepBtn) this.nextStepBtn.disabled = false;
+            }
+        }
+        
+        // 将FormManager暴露到全局作用域
+        window.FormManager = FormManager;
+        
+        // 默认表单配置
+        window.defaultFormOptions = {
+            formId: 'dataForm',
+            fields: [],
+            data: {},
+            mode: 'create',
+            steps: [],
+            currentStep: 1,
+            validationRules: {
+                name: [
+                    { type: 'required', message: '名称不能为空' },
+                    { type: 'minLength', value: 2, message: '名称至少需要2个字符' },
+                    { type: 'maxLength', value: 50, message: '名称最多只能50个字符' }
+                ],
+                code: [
+                    { type: 'pattern', value: '^[A-Za-z0-9_-]+$', message: '编码只能包含字母、数字、下划线和连字符' }
+                ],
+                email: [
+                    { type: 'email', message: '邮箱格式不正确' }
+                ],
+                phone: [
+                    { type: 'phone', message: '手机号格式不正确' }
+                ]
+            },
+            onSave: function(data) {
+                console.log('Save data:', data);
+            },
+            onSubmit: function(data) {
+                console.log('Submit data:', data);
+            },
+            onDelete: function(id) {
+                console.log('Delete id:', id);
+            },
+            onBack: function() {
+                console.log('Back');
+            },
+            onStepChange: function(step) {
+                console.log('Step change:', step);
+            }
+        };
+    </script>
+</body>
+</html>

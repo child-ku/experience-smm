@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API服务</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .container {
+            margin-top: 2rem;
+        }
+        
+        .card {
+            margin-bottom: 1.5rem;
+        }
+        
+        .api-example {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 0.375rem;
+            background-color: #f8f9fa;
+        }
+        
+        .api-name {
+            font-weight: 600;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .api-description {
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .api-url {
+            background-color: #e9ecef;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .api-method {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .method-get {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .method-post {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .method-put {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .method-delete {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .api-params {
+            margin-bottom: 0.5rem;
+        }
+        
+        .api-params-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .api-params-list {
+            background-color: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .api-result {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .result-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .result-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .btn {
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1>API服务</h1>
+                <p class="lead">这是一个包含通用API调用功能的页面，可以在各个页面中复用。</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">用户API</h5>
+                        
+                        <div class="api-example">
+                            <div class="api-name">获取用户列表</div>
+                            <div class="api-description">获取所有用户的列表</div>
+                            <div class="api-method method-get">GET</div>
+                            <div class="api-url">/api/users</div>
+                            <div class="api-params">
+                                <div class="api-params-title">参数：</div>
+                                <div class="api-params-list">page=1, size=10, keyword=张三</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testGetUsers()">
+                                <i class="fa fa-play"></i> 测试
+                            </button>
+                            <div class="api-result" id="getUsersResult"></div>
+                        </div>
+                        
+                        <div class="api-example">
+                            <div class="api-name">获取用户详情</div>
+                            <div class="api-description">根据ID获取用户详情</div>
+                            <div class="api-method method-get">GET</div>
+                            <div class="api-url">/api/users/{id}</div>
+                            <div class="api-params">
+                                <div class="api-params-title">参数：</div>
+                                <div class="api-params-list">id=1</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testGetUser()">
+                                <i class="fa fa-play"></i> 测试
+                            </button>
+                            <div class="api-result" id="getUserResult"></div>
+                        </div>
+                        
+                        <div class="api-example">
+                            <div class="api-name">创建用户</div>
+                            <div class="api-description">创建新用户</div>
+                            <div class="api-method method-post">POST</div>
+                            <div class="api-url">/api/users</div>
+                            <div class="api-params">
+                                <div class="api-params-title">参数：</div>
+                                <div class="api-params-list">username=test, realName=测试用户, email=test@example.com</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testCreateUser()">
+                                <i class="fa fa-play"></i> 测试
+                            </button>
+                            <div class="api-result" id="createUserResult"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">资产API</h5>
+                        
+                        <div class="api-example">
+                            <div class="api-name">获取资产列表</div>
+                            <div class="api-description">获取所有资产的列表</div>
+                            <div class="api-method method-get">GET</div>
+                            <div class="api-url">/api/assets</div>
+                            <div class="api-params">
+                                <div class="api-params-title">参数：</div>
+                                <div class="api-params-list">page=1, size=10, keyword=电脑</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testGetAssets()">
+                                <i class="fa fa-play"></i> 测试
+                            </button>
+                            <div class="api-result" id="getAssetsResult"></div>
+                        </div>
+                        
+                        <div class="api-example">
+                            <div class="api-name">获取资产详情</div>
+                            <div class="api-description">根据ID获取资产详情</div>
+                            <div class="api-method method-get">GET</div>
+                            <div class="api-url">/api/assets/{id}</div>
+                            <div class="api-params">
+                                <div class="api-params-title">参数：</div>
+                                <div class="api-params-list">id=1</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testGetAsset()">
+                                <i class="fa fa-play"></i> 测试
+                            </button>
+                            <div class="api-result" id="getAssetResult"></div>
+                        </div>
+                        
+                        <div class="api-example">
+                            <div class="api-name">更新资产</div>
+                            <div class="api-description">更新资产信息</div>
+                            <div class="api-method method-put">PUT</div>
+                            <div class="api-url">/api/assets/{id}</div>
+                            <div class="api-params">
+                                <div class="api-params-title">参数：</div>
+                                <div class="api-params-list">id=1, name=新电脑, status=正常</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testUpdateAsset()">
+                                <i class="fa fa-play"></i> 测试
+                            </button>
+                            <div class="api-result" id="updateAssetResult"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">API服务代码</h5>
+                        <div class="code-block" id="codeBlock"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API服务类
+        class ApiService {
+            constructor(baseUrl = '/api') {
+                this.baseUrl = baseUrl;
+                this.defaultHeaders = {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                };
+                this.token = null;
+                
+                // 尝试从localStorage获取token
+                this.loadToken();
+            }
+            
+            // 加载token
+            loadToken() {
+                const token = localStorage.getItem('token');
+                if (token) {
+                    this.token = token;
+                    this.defaultHeaders['Authorization'] = `Bearer ${token}`;
+                }
+            }
+            
+            // 设置token
+            setToken(token) {
+                this.token = token;
+                localStorage.setItem('token', token);
+                this.defaultHeaders['Authorization'] = `Bearer ${token}`;
+            }
+            
+            // 移除token
+            removeToken() {
+                this.token = null;
+                localStorage.removeItem('token');
+                delete this.defaultHeaders['Authorization'];
+            }
+            
+            // 检查是否已登录
+            isLoggedIn() {
+                return !!this.token;
+            }
+            
+            // 构建完整URL
+            buildUrl(endpoint, params = {}) {
+                const url = new URL(`${this.baseUrl}${endpoint}`, window.location.origin);
+                
+                // 添加查询参数
+                Object.entries(params).forEach(([key, value]) => {
+                    if (value !== null && value !== undefined && value !== '') {
+                        url.searchParams.append(key, value);
+                    }
+                });
+                
+                return url.toString();
+            }
+            
+            // 处理响应
+            async handleResponse(response) {
+                const contentType = response.headers.get('content-type');
+                
+                if (!response.ok) {
+                    let errorData = null;
+                    
+                    if (contentType && contentType.includes('application/json')) {
+                        errorData = await response.json();
+                    } else {
+                        errorData = await response.text();
+                    }
+                    
+                    const error = new Error(errorData?.message || response.statusText);
+                    error.status = response.status;
+                    error.data = errorData;
+                    throw error;
+                }
+                
+                if (contentType && contentType.includes('application/json')) {
+                    return await response.json();
+                } else {
+                    return await response.text();
+                }
+            }
+            
+            // 处理错误
+            handleError(error) {
+                console.error('API Error:', error);
+                
+                // 如果是401错误，跳转到登录页面
+                if (error.status === 401) {
+                    this.removeToken();
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                // 如果是403错误，显示权限不足提示
+                if (error.status === 403) {
+                    alert('权限不足，请联系管理员');
+                    return;
+                }
+                
+                // 其他错误，显示错误信息
+                alert(error.message || '请求失败，请稍后重试');
+                return error;
+            }
+            
+            // GET请求
+            async get(endpoint, params = {}, options = {}) {
+                try {
+                    const url = this.buildUrl(endpoint, params);
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            ...this.defaultHeaders,
+                            ...options.headers
+                        },
+                        ...options
+                    });
+                    
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // POST请求
+            async post(endpoint, data = {}, options = {}) {
+                try {
+                    const url = this.buildUrl(endpoint);
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            ...this.defaultHeaders,
+                            ...options.headers
+                        },
+                        body: JSON.stringify(data),
+                        ...options
+                    });
+                    
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // PUT请求
+            async put(endpoint, data = {}, options = {}) {
+                try {
+                    const url = this.buildUrl(endpoint);
+                    const response = await fetch(url, {
+                        method: 'PUT',
+                        headers: {
+                            ...this.defaultHeaders,
+                            ...options.headers
+                        },
+                        body: JSON.stringify(data),
+                        ...options
+                    });
+                    
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // DELETE请求
+            async delete(endpoint, options = {}) {
+                try {
+                    const url = this.buildUrl(endpoint);
+                    const response = await fetch(url, {
+                        method: 'DELETE',
+                        headers: {
+                            ...this.defaultHeaders,
+                            ...options.headers
+                        },
+                        ...options
+                    });
+                    
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // 上传文件
+            async upload(endpoint, file, onProgress = null, options = {}) {
+                try {
+                    const url = this.buildUrl(endpoint);
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    
+                    // 添加额外的表单数据
+                    if (options.data) {
+                        Object.entries(options.data).forEach(([key, value]) => {
+                            formData.append(key, value);
+                        });
+                    }
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            ...this.defaultHeaders,
+                            // 移除Content-Type，让浏览器自动设置
+                            'Content-Type': undefined,
+                            ...options.headers
+                        },
+                        body: formData,
+                        ...options
+                    });
+                    
+                    return await this.handleResponse(response);
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // 下载文件
+            async download(endpoint, params = {}, filename = null, options = {}) {
+                try {
+                    const url = this.buildUrl(endpoint, params);
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            ...this.defaultHeaders,
+                            ...options.headers
+                        },
+                        ...options
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const blob = await response.blob();
+                    const urlBlob = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = urlBlob;
+                    link.download = filename || this.getFilenameFromResponse(response);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(urlBlob);
+                    
+                    return true;
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // 从响应头获取文件名
+            getFilenameFromResponse(response) {
+                const contentDisposition = response.headers.get('Content-Disposition');
+                if (contentDisposition) {
+                    const matches = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (matches != null && matches[1]) {
+                        return decodeURIComponent(matches[1].replace(/['"]/g, ''));
+                    }
+                }
+                return 'download';
+            }
+            
+            // 批量请求
+            async batch(requests) {
+                try {
+                    const promises = requests.map(request => {
+                        const { method, endpoint, data, params, options } = request;
+                        
+                        switch (method.toLowerCase()) {
+                            case 'get':
+                                return this.get(endpoint, params, options);
+                            case 'post':
+                                return this.post(endpoint, data, options);
+                            case 'put':
+                                return this.put(endpoint, data, options);
+                            case 'delete':
+                                return this.delete(endpoint, options);
+                            default:
+                                throw new Error(`Unsupported method: ${method}`);
+                        }
+                    });
+                    
+                    return await Promise.all(promises);
+                } catch (error) {
+                    return this.handleError(error);
+                }
+            }
+            
+            // 取消请求
+            createAbortController() {
+                return new AbortController();
+            }
+        }
+        
+        // 创建API服务实例
+        const apiService = new ApiService();
+        
+        // 将API服务暴露到全局作用域
+        window.apiService = apiService;
+        
+        // 用户相关API
+        const userApi = {
+            // 获取用户列表
+            getUsers(params = {}) {
+                return apiService.get('/users', params);
+            },
+            
+            // 获取用户详情
+            getUser(id) {
+                return apiService.get(`/users/${id}`);
+            },
+            
+            // 创建用户
+            createUser(data) {
+                return apiService.post('/users', data);
+            },
+            
+            // 更新用户
+            updateUser(id, data) {
+                return apiService.put(`/users/${id}`, data);
+            },
+            
+            // 删除用户
+            deleteUser(id) {
+                return apiService.delete(`/users/${id}`);
+            },
+            
+            // 批量删除用户
+            batchDeleteUsers(ids) {
+                return apiService.post('/users/batch-delete', { ids });
+            },
+            
+            // 重置用户密码
+            resetPassword(id, newPassword) {
+                return apiService.put(`/users/${id}/reset-password`, { newPassword });
+            },
+            
+            // 更改用户状态
+            changeStatus(id, status) {
+                return apiService.put(`/users/${id}/status`, { status });
+            },
+            
+            // 获取用户角色
+            getUserRoles(id) {
+                return apiService.get(`/users/${id}/roles`);
+            },
+            
+            // 分配用户角色
+            assignRoles(id, roleIds) {
+                return apiService.put(`/users/${id}/roles`, { roleIds });
+            }
+        };
+        
+        // 资产相关API
+        const assetApi = {
+            // 获取资产列表
+            getAssets(params = {}) {
+                return apiService.get('/assets', params);
+            },
+            
+            // 获取资产详情
+            getAsset(id) {
+                return apiService.get(`/assets/${id}`);
+            },
+            
+            // 创建资产
+            createAsset(data) {
+                return apiService.post('/assets', data);
+            },
+            
+            // 更新资产
+            updateAsset(id, data) {
+                return apiService.put(`/assets/${id}`, data);
+            },
+            
+            // 删除资产
+            deleteAsset(id) {
+                return apiService.delete(`/assets/${id}`);
+            },
+            
+            // 批量删除资产
+            batchDeleteAssets(ids) {
+                return apiService.post('/assets/batch-delete', { ids });
+            },
+            
+            // 更改资产状态
+            changeStatus(id, status) {
+                return apiService.put(`/assets/${id}/status`, { status });
+            },
+            
+            // 获取资产分类
+            getCategories(params = {}) {
+                return apiService.get('/assets/categories', params);
+            },
+            
+            // 获取资产标签
+            getTags(params = {}) {
+                return apiService.get('/assets/tags', params);
+            },
+            
+            // 获取资产统计
+            getStatistics() {
+                return apiService.get('/assets/statistics');
+            }
+        };
+        
+        // 部门相关API
+        const departmentApi = {
+            // 获取部门列表
+            getDepartments(params = {}) {
+                return apiService.get('/departments', params);
+            },
+            
+            // 获取部门详情
+            getDepartment(id) {
+                return apiService.get(`/departments/${id}`);
+            },
+            
+            // 创建部门
+            createDepartment(data) {
+                return apiService.post('/departments', data);
+            },
+            
+            // 更新部门
+            updateDepartment(id, data) {
+                return apiService.put(`/departments/${id}`, data);
+            },
+            
+            // 删除部门
+            deleteDepartment(id) {
+                return apiService.delete(`/departments/${id}`);
+            },
+            
+            // 获取部门树
+            getDepartmentTree() {
+                return apiService.get('/departments/tree');
+            }
+        };
+        
+        // 分类相关API
+        const categoryApi = {
+            // 获取分类列表
+            getCategories(params = {}) {
+                return apiService.get('/categories', params);
+            },
+            
+            // 获取分类详情
+            getCategory(id) {
+                return apiService.get(`/categories/${id}`);
+            },
+            
+            // 创建分类
+            createCategory(data) {
+                return apiService.post('/categories', data);
+            },
+            
+            // 更新分类
+            updateCategory(id, data) {
+                return apiService.put(`/categories/${id}`, data);
+            },
+            
+            // 删除分类
+            deleteCategory(id) {
+                return apiService.delete(`/categories/${id}`);
+            },
+            
+            // 获取分类树
+            getCategoryTree() {
+                return apiService.get('/categories/tree');
+            }
+        };
+        
+        // 角色相关API
+        const roleApi = {
+            // 获取角色列表
+            getRoles(params = {}) {
+                return apiService.get('/roles', params);
+            },
+            
+            // 获取角色详情
+            getRole(id) {
+                return apiService.get(`/roles/${id}`);
+            },
+            
+            // 创建角色
+            createRole(data) {
+                return apiService.post('/roles', data);
+            },
+            
+            // 更新角色
+            updateRole(id, data) {
+                return apiService.put(`/roles/${id}`, data);
+            },
+            
+            // 删除角色
+            deleteRole(id) {
+                return apiService.delete(`/roles/${id}`);
+            },
+            
+            // 获取角色权限
+            getRolePermissions(id) {
+                return apiService.get(`/roles/${id}/permissions`);
+            },
+            
+            // 分配角色权限
+            assignPermissions(id, permissionIds) {
+                return apiService.put(`/roles/${id}/permissions`, { permissionIds });
+            }
+        };
+        
+        // 权限相关API
+        const permissionApi = {
+            // 获取权限列表
+            getPermissions(params = {}) {
+                return apiService.get('/permissions', params);
+            },
+            
+            // 获取权限树
+            getPermissionTree() {
+                return apiService.get('/permissions/tree');
+            }
+        };
+        
+        // 日志相关API
+        const logApi = {
+            // 获取操作日志
+            getOperationLogs(params = {}) {
+                return apiService.get('/logs/operation', params);
+            },
+            
+            // 获取登录日志
+            getLoginLogs(params = {}) {
+                return apiService.get('/logs/login', params);
+            }
+        };
+        
+        // 统计相关API
+        const statisticsApi = {
+            // 获取仪表盘统计
+            getDashboardStatistics() {
+                return apiService.get('/statistics/dashboard');
+            },
+            
+            // 获取资产统计
+            getAssetStatistics() {
+                return apiService.get('/statistics/assets');
+            },
+            
+            // 获取用户统计
+            getUserStatistics() {
+                return apiService.get('/statistics/users');
+            },
+            
+            // 获取部门统计
+            getDepartmentStatistics() {
+                return apiService.get('/statistics/departments');
+            }
+        };
+        
+        // 将所有API暴露到全局作用域
+        window.api = {
+            user: userApi,
+            asset: assetApi,
+            department: departmentApi,
+            category: categoryApi,
+            role: roleApi,
+            permission: permissionApi,
+            log: logApi,
+            statistics: statisticsApi
+        };
+        
+        // 示例测试函数
+        async function testGetUsers() {
+            const resultElement = document.getElementById('getUsersResult');
+            resultElement.innerHTML = '<span class="loading"></span>加载中...';
+            
+            try {
+                const data = await api.user.getUsers({ page: 1, size: 10 });
+                resultElement.className = 'api-result result-success';
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.className = 'api-result result-error';
+                resultElement.textContent = error.message || '请求失败';
+            }
+        }
+        
+        async function testGetUser() {
+            const resultElement = document.getElementById('getUserResult');
+            resultElement.innerHTML = '<span class="loading"></span>加载中...';
+            
+            try {
+                const data = await api.user.getUser(1);
+                resultElement.className = 'api-result result-success';
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.className = 'api-result result-error';
+                resultElement.textContent = error.message || '请求失败';
+            }
+        }
+        
+        async function testCreateUser() {
+            const resultElement = document.getElementById('createUserResult');
+            resultElement.innerHTML = '<span class="loading"></span>加载中...';
+            
+            try {
+                const data = await api.user.createUser({
+                    username: 'test',
+                    realName: '测试用户',
+                    email: 'test@example.com',
+                    password: '123456'
+                });
+                resultElement.className = 'api-result result-success';
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.className = 'api-result result-error';
+                resultElement.textContent = error.message || '请求失败';
+            }
+        }
+        
+        async function testGetAssets() {
+            const resultElement = document.getElementById('getAssetsResult');
+            resultElement.innerHTML = '<span class="loading"></span>加载中...';
+            
+            try {
+                const data = await api.asset.getAssets({ page: 1, size: 10 });
+                resultElement.className = 'api-result result-success';
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.className = 'api-result result-error';
+                resultElement.textContent = error.message || '请求失败';
+            }
+        }
+        
+        async function testGetAsset() {
+            const resultElement = document.getElementById('getAssetResult');
+            resultElement.innerHTML = '<span class="loading"></span>加载中...';
+            
+            try {
+                const data = await api.asset.getAsset(1);
+                resultElement.className = 'api-result result-success';
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.className = 'api-result result-error';
+                resultElement.textContent = error.message || '请求失败';
+            }
+        }
+        
+        async function testUpdateAsset() {
+            const resultElement = document.getElementById('updateAssetResult');
+            resultElement.innerHTML = '<span class="loading"></span>加载中...';
+            
+            try {
+                const data = await api.asset.updateAsset(1, {
+                    name: '新电脑',
+                    status: '正常'
+                });
+                resultElement.className = 'api-result result-success';
+                resultElement.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.className = 'api-result result-error';
+                resultElement.textContent = error.message || '请求失败';
+            }
+        }
+        
+        // 页面加载时显示API服务代码
+        document.addEventListener('DOMContentLoaded', () => {
+            const codeBlock = document.getElementById('codeBlock');
+            codeBlock.textContent = `// API服务类
+class ApiService {
+    constructor(baseUrl = '/api') {
+        this.baseUrl = baseUrl;
+        this.defaultHeaders = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        };
+        this.token = null;
+        this.loadToken();
+    }
+    
+    // 方法：loadToken, setToken, removeToken, isLoggedIn, buildUrl
+    // 方法：handleResponse, handleError, get, post, put, delete
+    // 方法：upload, download, batch, createAbortController
+}
+
+// API实例
+const apiService = new ApiService();
+
+// 用户API
+const userApi = {
+    getUsers(params), getUser(id), createUser(data), updateUser(id, data), deleteUser(id)
+    batchDeleteUsers(ids), resetPassword(id, newPassword), changeStatus(id, status)
+    getUserRoles(id), assignRoles(id, roleIds)
+};
+
+// 资产API
+const assetApi = {
+    getAssets(params), getAsset(id), createAsset(data), updateAsset(id, data), deleteAsset(id)
+    batchDeleteAssets(ids), changeStatus(id, status), getCategories(params), getTags(params)
+    getStatistics()
+};
+
+// 部门API
+const departmentApi = {
+    getDepartments(params), getDepartment(id), createDepartment(data), updateDepartment(id, data)
+    deleteDepartment(id), getDepartmentTree()
+};
+
+// 分类API
+const categoryApi = {
+    getCategories(params), getCategory(id), createCategory(data), updateCategory(id, data)
+    deleteCategory(id), getCategoryTree()
+};
+
+// 角色API
+const roleApi = {
+    getRoles(params), getRole(id), createRole(data), updateRole(id, data), deleteRole(id)
+    getRolePermissions(id), assignPermissions(id, permissionIds)
+};
+
+// 权限API
+const permissionApi = {
+    getPermissions(params), getPermissionTree()
+};
+
+// 日志API
+const logApi = {
+    getOperationLogs(params), getLoginLogs(params)
+};
+
+// 统计API
+const statisticsApi = {
+    getDashboardStatistics(), getAssetStatistics(), getUserStatistics(), getDepartmentStatistics()
+};
+
+// 全局API对象
+window.api = {
+    user: userApi,
+    asset: assetApi,
+    department: departmentApi,
+    category: categoryApi,
+    role: roleApi,
+    permission: permissionApi,
+    log: logApi,
+    statistics: statisticsApi
+};`;
+        });
+    </script>
+</body>
+</html>

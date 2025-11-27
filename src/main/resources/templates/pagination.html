@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分页组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+        .pagination-info {
+            margin-right: 2rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .pagination {
+            margin: 0;
+        }
+        .page-link {
+            color: #007bff;
+            border: 1px solid #dee2e6;
+        }
+        .page-link:hover {
+            color: #0056b3;
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+        }
+        .page-item.active .page-link {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .page-item.disabled .page-link {
+            color: #6c757d;
+            background-color: #fff;
+            border-color: #dee2e6;
+        }
+        .page-size-selector {
+            margin-left: 2rem;
+            display: flex;
+            align-items: center;
+        }
+        .page-size-selector label {
+            margin-bottom: 0;
+            margin-right: 0.5rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .page-size-selector select {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            font-size: 0.9rem;
+        }
+        .pagination-loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(0, 123, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #007bff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 0.5rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="pagination-container">
+        <div class="pagination-info">
+            显示第 <strong id="startItem">0</strong> - <strong id="endItem">0</strong> 条，
+            共 <strong id="totalItems">0</strong> 条记录
+        </div>
+        
+        <nav>
+            <ul class="pagination" id="pagination">
+                <li class="page-item">
+                    <a class="page-link" href="#" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item active">
+                    <a class="page-link" href="#">1</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="page-size-selector">
+            <label for="pageSize">每页显示：</label>
+            <select id="pageSize" class="form-select form-select-sm">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 分页管理器
+        class PaginationManager {
+            constructor(options) {
+                this.currentPage = options.currentPage || 1;
+                this.pageSize = options.pageSize || 10;
+                this.totalItems = options.totalItems || 0;
+                this.totalPages = Math.ceil(this.totalItems / this.pageSize);
+                this.onPageChange = options.onPageChange || function() {};
+                this.onPageSizeChange = options.onPageSizeChange || function() {};
+                
+                this.init();
+            }
+            
+            init() {
+                this.render();
+                this.bindEvents();
+            }
+            
+            render() {
+                // 更新分页信息
+                const startItem = (this.currentPage - 1) * this.pageSize + 1;
+                const endItem = Math.min(this.currentPage * this.pageSize, this.totalItems);
+                
+                document.getElementById('startItem').textContent = this.totalItems > 0 ? startItem : 0;
+                document.getElementById('endItem').textContent = this.totalItems > 0 ? endItem : 0;
+                document.getElementById('totalItems').textContent = this.totalItems;
+                
+                // 更新每页显示数量选择器
+                const pageSizeSelect = document.getElementById('pageSize');
+                pageSizeSelect.value = this.pageSize;
+                
+                // 渲染分页按钮
+                this.renderPaginationButtons();
+            }
+            
+            renderPaginationButtons() {
+                const pagination = document.getElementById('pagination');
+                pagination.innerHTML = '';
+                
+                // 上一页按钮
+                const prevLi = document.createElement('li');
+                prevLi.className = `page-item ${this.currentPage === 1 ? 'disabled' : ''}`;
+                prevLi.innerHTML = `
+                    <a class="page-link" href="#" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                `;
+                prevLi.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (this.currentPage > 1) {
+                        this.goToPage(this.currentPage - 1);
+                    }
+                });
+                pagination.appendChild(prevLi);
+                
+                // 页码按钮
+                const pageNumbers = this.getPageNumbers();
+                pageNumbers.forEach(pageNum => {
+                    if (pageNum === '...') {
+                        const ellipsisLi = document.createElement('li');
+                        ellipsisLi.className = 'page-item disabled';
+                        ellipsisLi.innerHTML = '<span class="page-link">...</span>';
+                        pagination.appendChild(ellipsisLi);
+                    } else {
+                        const pageLi = document.createElement('li');
+                        pageLi.className = `page-item ${pageNum === this.currentPage ? 'active' : ''}`;
+                        pageLi.innerHTML = `<a class="page-link" href="#">${pageNum}</a>`;
+                        pageLi.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.goToPage(pageNum);
+                        });
+                        pagination.appendChild(pageLi);
+                    }
+                });
+                
+                // 下一页按钮
+                const nextLi = document.createElement('li');
+                nextLi.className = `page-item ${this.currentPage === this.totalPages || this.totalPages === 0 ? 'disabled' : ''}`;
+                nextLi.innerHTML = `
+                    <a class="page-link" href="#" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                `;
+                nextLi.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (this.currentPage < this.totalPages) {
+                        this.goToPage(this.currentPage + 1);
+                    }
+                });
+                pagination.appendChild(nextLi);
+            }
+            
+            getPageNumbers() {
+                const pageNumbers = [];
+                const maxVisiblePages = 5;
+                
+                if (this.totalPages <= maxVisiblePages) {
+                    // 总页数小于等于最大可见页数，显示所有页码
+                    for (let i = 1; i <= this.totalPages; i++) {
+                        pageNumbers.push(i);
+                    }
+                } else {
+                    // 总页数大于最大可见页数，显示部分页码
+                    pageNumbers.push(1);
+                    
+                    let startPage = Math.max(2, this.currentPage - 1);
+                    let endPage = Math.min(this.totalPages - 1, this.currentPage + 1);
+                    
+                    if (this.currentPage <= 2) {
+                        endPage = 3;
+                    }
+                    
+                    if (this.currentPage >= this.totalPages - 1) {
+                        startPage = this.totalPages - 2;
+                    }
+                    
+                    if (startPage > 2) {
+                        pageNumbers.push('...');
+                    }
+                    
+                    for (let i = startPage; i <= endPage; i++) {
+                        pageNumbers.push(i);
+                    }
+                    
+                    if (endPage < this.totalPages - 1) {
+                        pageNumbers.push('...');
+                    }
+                    
+                    pageNumbers.push(this.totalPages);
+                }
+                
+                return pageNumbers;
+            }
+            
+            bindEvents() {
+                // 每页显示数量变化事件
+                const pageSizeSelect = document.getElementById('pageSize');
+                pageSizeSelect.addEventListener('change', (e) => {
+                    const newPageSize = parseInt(e.target.value);
+                    if (newPageSize !== this.pageSize) {
+                        this.onPageSizeChange(newPageSize);
+                    }
+                });
+            }
+            
+            goToPage(pageNum) {
+                if (pageNum < 1 || pageNum > this.totalPages || pageNum === this.currentPage) {
+                    return;
+                }
+                
+                this.currentPage = pageNum;
+                this.render();
+                this.onPageChange(this.currentPage, this.pageSize);
+            }
+            
+            setPageSize(pageSize) {
+                this.pageSize = pageSize;
+                this.totalPages = Math.ceil(this.totalItems / this.pageSize);
+                this.currentPage = Math.min(this.currentPage, this.totalPages);
+                this.render();
+            }
+            
+            setTotalItems(totalItems) {
+                this.totalItems = totalItems;
+                this.totalPages = Math.ceil(this.totalItems / this.pageSize);
+                this.currentPage = Math.min(this.currentPage, this.totalPages);
+                this.render();
+            }
+            
+            update(options) {
+                if (options.currentPage !== undefined) {
+                    this.currentPage = options.currentPage;
+                }
+                if (options.pageSize !== undefined) {
+                    this.pageSize = options.pageSize;
+                }
+                if (options.totalItems !== undefined) {
+                    this.totalItems = options.totalItems;
+                }
+                if (options.onPageChange !== undefined) {
+                    this.onPageChange = options.onPageChange;
+                }
+                if (options.onPageSizeChange !== undefined) {
+                    this.onPageSizeChange = options.onPageSizeChange;
+                }
+                
+                this.totalPages = Math.ceil(this.totalItems / this.pageSize);
+                this.currentPage = Math.min(this.currentPage, this.totalPages);
+                this.render();
+            }
+            
+            reset() {
+                this.currentPage = 1;
+                this.pageSize = 10;
+                this.totalItems = 0;
+                this.totalPages = 0;
+                this.render();
+            }
+            
+            showLoading() {
+                // 显示加载状态
+                const paginationInfo = document.querySelector('.pagination-info');
+                const loadingSpinner = document.createElement('span');
+                loadingSpinner.className = 'pagination-loading';
+                paginationInfo.appendChild(loadingSpinner);
+            }
+            
+            hideLoading() {
+                // 隐藏加载状态
+                const loadingSpinner = document.querySelector('.pagination-loading');
+                if (loadingSpinner) {
+                    loadingSpinner.remove();
+                }
+            }
+        }
+        
+        // 将PaginationManager暴露到全局作用域
+        window.PaginationManager = PaginationManager;
+        
+        // 默认分页配置
+        window.defaultPaginationOptions = {
+            currentPage: 1,
+            pageSize: 10,
+            totalItems: 0,
+            onPageChange: function(page, size) {
+                console.log(`Page changed to ${page}, size: ${size}`);
+            },
+            onPageSizeChange: function(size) {
+                console.log(`Page size changed to ${size}`);
+            }
+        };
+    </script>
+</body>
+</html>

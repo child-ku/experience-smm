@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>验证服务</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .container {
+            margin-top: 2rem;
+        }
+        
+        .card {
+            margin-bottom: 1.5rem;
+        }
+        
+        .validation-example {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #e9ecef;
+            border-radius: 0.375rem;
+            background-color: #f8f9fa;
+        }
+        
+        .validation-name {
+            font-weight: 600;
+            color: #007bff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .validation-description {
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+        
+        .validation-input-group {
+            margin-bottom: 0.5rem;
+        }
+        
+        .validation-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ced4da;
+            border-radius: 0.25rem;
+            font-size: 0.9rem;
+        }
+        
+        .validation-input.valid {
+            border-color: #28a745;
+        }
+        
+        .validation-input.invalid {
+            border-color: #dc3545;
+        }
+        
+        .validation-message {
+            margin-top: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
+        
+        .validation-message.valid {
+            color: #28a745;
+        }
+        
+        .validation-message.invalid {
+            color: #dc3545;
+        }
+        
+        .btn {
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1>验证服务</h1>
+                <p class="lead">这是一个包含通用表单验证功能的页面，可以在各个页面中复用。</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">基本验证</h5>
+                        
+                        <div class="validation-example">
+                            <div class="validation-name">必填验证</div>
+                            <div class="validation-description">验证输入框是否为空</div>
+                            <div class="validation-input-group">
+                                <input type="text" class="validation-input" id="requiredInput" placeholder="请输入内容">
+                                <div class="validation-message" id="requiredMessage"></div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testRequired()">
+                                <i class="fa fa-check"></i> 验证
+                            </button>
+                        </div>
+                        
+                        <div class="validation-example">
+                            <div class="validation-name">长度验证</div>
+                            <div class="validation-description">验证输入内容的长度是否在指定范围内</div>
+                            <div class="validation-input-group">
+                                <input type="text" class="validation-input" id="lengthInput" placeholder="请输入6-12个字符">
+                                <div class="validation-message" id="lengthMessage"></div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testLength()">
+                                <i class="fa fa-check"></i> 验证
+                            </button>
+                        </div>
+                        
+                        <div class="validation-example">
+                            <div class="validation-name">数字验证</div>
+                            <div class="validation-description">验证输入内容是否为数字</div>
+                            <div class="validation-input-group">
+                                <input type="text" class="validation-input" id="numberInput" placeholder="请输入数字">
+                                <div class="validation-message" id="numberMessage"></div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testNumber()">
+                                <i class="fa fa-check"></i> 验证
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">格式验证</h5>
+                        
+                        <div class="validation-example">
+                            <div class="validation-name">邮箱验证</div>
+                            <div class="validation-description">验证输入内容是否为合法邮箱地址</div>
+                            <div class="validation-input-group">
+                                <input type="text" class="validation-input" id="emailInput" placeholder="请输入邮箱地址">
+                                <div class="validation-message" id="emailMessage"></div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testEmail()">
+                                <i class="fa fa-check"></i> 验证
+                            </button>
+                        </div>
+                        
+                        <div class="validation-example">
+                            <div class="validation-name">手机号验证</div>
+                            <div class="validation-description">验证输入内容是否为合法手机号</div>
+                            <div class="validation-input-group">
+                                <input type="text" class="validation-input" id="phoneInput" placeholder="请输入手机号">
+                                <div class="validation-message" id="phoneMessage"></div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testPhone()">
+                                <i class="fa fa-check"></i> 验证
+                            </button>
+                        </div>
+                        
+                        <div class="validation-example">
+                            <div class="validation-name">身份证号验证</div>
+                            <div class="validation-description">验证输入内容是否为合法身份证号</div>
+                            <div class="validation-input-group">
+                                <input type="text" class="validation-input" id="idCardInput" placeholder="请输入身份证号">
+                                <div class="validation-message" id="idCardMessage"></div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="testIdCard()">
+                                <i class="fa fa-check"></i> 验证
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">表单验证示例</h5>
+                        <form id="testForm">
+                            <div class="form-group">
+                                <label class="form-label" for="username">用户名</label>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="请输入用户名">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="email">邮箱</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="请输入邮箱地址">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="phone">手机号</label>
+                                <input type="text" class="form-control" id="phone" name="phone" placeholder="请输入手机号">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="password">密码</label>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="请输入密码">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="confirmPassword">确认密码</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="请再次输入密码">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-check"></i> 提交表单
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fa fa-refresh"></i> 重置
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">验证服务代码</h5>
+                        <div class="code-block" id="codeBlock"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 验证服务类
+        class ValidationService {
+            constructor() {
+                // 验证规则
+                this.rules = {
+                    // 基本验证
+                    required: {
+                        validate: (value) => {
+                            return value !== null && value !== undefined && value.toString().trim() !== '';
+                        },
+                        message: '请输入{field}'
+                    },
+                    
+                    // 长度验证
+                    length: {
+                        validate: (value, params) => {
+                            if (!value) return true;
+                            
+                            const min = params.min || 0;
+                            const max = params.max || Infinity;
+                            const length = value.toString().length;
+                            
+                            return length >= min && length <= max;
+                        },
+                        message: '{field}长度必须在{min}-{max}个字符之间'
+                    },
+                    
+                    // 最小长度验证
+                    minLength: {
+                        validate: (value, params) => {
+                            if (!value) return true;
+                            
+                            const min = params.min || 0;
+                            return value.toString().length >= min;
+                        },
+                        message: '{field}长度不能少于{min}个字符'
+                    },
+                    
+                    // 最大长度验证
+                    maxLength: {
+                        validate: (value, params) => {
+                            if (!value) return true;
+                            
+                            const max = params.max || Infinity;
+                            return value.toString().length <= max;
+                        },
+                        message: '{field}长度不能超过{max}个字符'
+                    },
+                    
+                    // 数字验证
+                    number: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            return !isNaN(parseFloat(value)) && isFinite(value);
+                        },
+                        message: '{field}必须是数字'
+                    },
+                    
+                    // 整数验证
+                    integer: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            return Number.isInteger(parseFloat(value));
+                        },
+                        message: '{field}必须是整数'
+                    },
+                    
+                    // 正整数验证
+                    positiveInteger: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            const num = parseInt(value);
+                            return Number.isInteger(num) && num > 0;
+                        },
+                        message: '{field}必须是正整数'
+                    },
+                    
+                    // 范围验证
+                    range: {
+                        validate: (value, params) => {
+                            if (!value) return true;
+                            
+                            const num = parseFloat(value);
+                            const min = params.min || -Infinity;
+                            const max = params.max || Infinity;
+                            
+                            return num >= min && num <= max;
+                        },
+                        message: '{field}必须在{min}-{max}之间'
+                    },
+                    
+                    // 邮箱验证
+                    email: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                            return emailRegex.test(value);
+                        },
+                        message: '{field}格式不正确'
+                    },
+                    
+                    // 手机号验证
+                    phone: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            const phoneRegex = /^1[3-9]\d{9}$/;
+                            return phoneRegex.test(value);
+                        },
+                        message: '{field}格式不正确'
+                    },
+                    
+                    // 身份证号验证
+                    idCard: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            const idCardRegex = /(^\d{15}$)|(^\d{18}$)|(^\d{17}(\d|X|x)$)/;
+                            return idCardRegex.test(value);
+                        },
+                        message: '{field}格式不正确'
+                    },
+                    
+                    // URL验证
+                    url: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            const urlRegex = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/;
+                            return urlRegex.test(value);
+                        },
+                        message: '{field}格式不正确'
+                    },
+                    
+                    // 邮政编码验证
+                    zipCode: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            const zipCodeRegex = /^\d{6}$/;
+                            return zipCodeRegex.test(value);
+                        },
+                        message: '{field}格式不正确'
+                    },
+                    
+                    // 银行卡号验证
+                    bankCard: {
+                        validate: (value) => {
+                            if (!value) return true;
+                            
+                            // Luhn算法验证银行卡号
+                            const cleanValue = value.replace(/\s/g, '');
+                            if (!/^\d+$/.test(cleanValue)) return false;
+                            
+                            let sum = 0;
+                            let isEven = false;
+                            for (let i = cleanValue.length - 1; i >= 0; i--) {
+                                let digit = parseInt(cleanValue[i]);
+                                
+                                if (isEven) {
+                                    digit *= 2;
+                                    if (digit > 9) {
+                                        digit -= 9;
+                                    }
+                                }
+                                
+                                sum += digit;
+                                isEven = !isEven;
+                            }
+                            
+                            return sum % 10 === 0;
+                        },
+                        message: '{field}格式不正确'
+                    },
+                    
+                    // 密码强度验证
+                    passwordStrength: {
+                        validate: (value, params) => {
+                            if (!value) return true;
+                            
+                            const strength = params.strength || 'medium';
+                            
+                            switch (strength) {
+                                case 'weak':
+                                    // 至少6个字符
+                                    return value.length >= 6;
+                                case 'medium':
+                                    // 至少8个字符，包含字母和数字
+                                    return value.length >= 8 && /[a-zA-Z]/.test(value) && /\d/.test(value);
+                                case 'strong':
+                                    // 至少8个字符，包含大小写字母、数字和特殊字符
+                                    return value.length >= 8 && 
+                                           /[a-z]/.test(value) && 
+                                           /[A-Z]/.test(value) && 
+                                           /\d/.test(value) && 
+                                           /[^a-zA-Z0-9]/.test(value);
+                                default:
+                                    return false;
+                            }
+                        },
+                        message: {
+                            weak: '{field}至少6个字符',
+                            medium: '{field}至少8个字符，必须包含字母和数字',
+                            strong: '{field}至少8个字符，必须包含大小写字母、数字和特殊字符'
+                        }
+                    },
+                    
+                    // 确认密码验证
+                    confirmPassword: {
+                        validate: (value, params, formData) => {
+                            if (!value) return true;
+                            
+                            const passwordField = params.field || 'password';
+                            return value === formData[passwordField];
+                        },
+                        message: '{field}与密码不一致'
+                    },
+                    
+                    // 自定义验证
+                    custom: {
+                        validate: (value, params) => {
+                            if (!params.validator) return true;
+                            
+                            return params.validator(value);
+                        },
+                        message: '{field}验证失败'
+                    }
+                };
+            }
+            
+            // 添加自定义验证规则
+            addRule(name, rule) {
+                this.rules[name] = rule;
+            }
+            
+            // 获取验证规则
+            getRule(name) {
+                return this.rules[name];
+            }
+            
+            // 验证单个字段
+            validateField(value, rules, fieldName = '字段', formData = {}) {
+                const errors = [];
+                
+                if (!rules || !Array.isArray(rules)) return errors;
+                
+                for (const ruleConfig of rules) {
+                    let ruleName, params = {};
+                    
+                    if (typeof ruleConfig === 'string') {
+                        ruleName = ruleConfig;
+                    } else if (typeof ruleConfig === 'object') {
+                        ruleName = Object.keys(ruleConfig)[0];
+                        params = ruleConfig[ruleName] || {};
+                    }
+                    
+                    const rule = this.getRule(ruleName);
+                    if (!rule) continue;
+                    
+                    const isValid = rule.validate(value, params, formData);
+                    if (!isValid) {
+                        let message = rule.message;
+                        
+                        // 如果message是对象，根据params获取对应的消息
+                        if (typeof message === 'object') {
+                            message = message[params.strength || 'medium'] || message['medium'];
+                        }
+                        
+                        // 替换消息中的占位符
+                        message = message.replace(/\{field\}/g, fieldName);
+                        Object.entries(params).forEach(([key, value]) => {
+                            message = message.replace(new RegExp(`\\{${key}\\}`, 'g'), value);
+                        });
+                        
+                        errors.push(message);
+                    }
+                }
+                
+                return errors;
+            }
+            
+            // 验证表单数据
+            validateForm(formData, validationRules) {
+                const errors = {};
+                
+                if (!formData || !validationRules) return errors;
+                
+                Object.entries(validationRules).forEach(([fieldName, rules]) => {
+                    const value = formData[fieldName];
+                    const fieldErrors = this.validateField(value, rules, fieldName, formData);
+                    
+                    if (fieldErrors.length > 0) {
+                        errors[fieldName] = fieldErrors;
+                    }
+                });
+                
+                return errors;
+            }
+            
+            // 验证DOM表单
+            validateDomForm(formElement, validationRules) {
+                const formData = this.getFormData(formElement);
+                const errors = this.validateForm(formData, validationRules);
+                
+                // 显示错误信息
+                this.showErrors(formElement, errors);
+                
+                return Object.keys(errors).length === 0;
+            }
+            
+            // 获取表单数据
+            getFormData(formElement) {
+                const formData = {};
+                const elements = formElement.elements;
+                
+                for (const element of elements) {
+                    if (element.name && !element.disabled) {
+                        switch (element.type) {
+                            case 'checkbox':
+                                formData[element.name] = element.checked;
+                                break;
+                            case 'radio':
+                                if (element.checked) {
+                                    formData[element.name] = element.value;
+                                }
+                                break;
+                            default:
+                                formData[element.name] = element.value;
+                        }
+                    }
+                }
+                
+                return formData;
+            }
+            
+            // 显示错误信息
+            showErrors(formElement, errors) {
+                // 清除所有错误状态
+                const formGroups = formElement.querySelectorAll('.form-group');
+                formGroups.forEach(group => {
+                    group.classList.remove('is-invalid');
+                    group.classList.remove('is-valid');
+                    
+                    const feedback = group.querySelector('.invalid-feedback');
+                    if (feedback) {
+                        feedback.textContent = '';
+                    }
+                });
+                
+                // 显示错误信息
+                Object.entries(errors).forEach(([fieldName, fieldErrors]) => {
+                    const field = formElement.querySelector(`[name="${fieldName}"]`);
+                    if (!field) return;
+                    
+                    const formGroup = field.closest('.form-group');
+                    if (!formGroup) return;
+                    
+                    formGroup.classList.add('is-invalid');
+                    
+                    const feedback = formGroup.querySelector('.invalid-feedback');
+                    if (feedback) {
+                        feedback.textContent = fieldErrors[0];
+                    }
+                });
+                
+                // 显示成功状态
+                const allFields = formElement.querySelectorAll('[name]');
+                allFields.forEach(field => {
+                    if (!errors[field.name] && field.value) {
+                        const formGroup = field.closest('.form-group');
+                        if (formGroup) {
+                            formGroup.classList.add('is-valid');
+                        }
+                    }
+                });
+            }
+            
+            // 清除错误信息
+            clearErrors(formElement) {
+                const formGroups = formElement.querySelectorAll('.form-group');
+                formGroups.forEach(group => {
+                    group.classList.remove('is-invalid');
+                    group.classList.remove('is-valid');
+                    
+                    const feedback = group.querySelector('.invalid-feedback');
+                    if (feedback) {
+                        feedback.textContent = '';
+                    }
+                });
+            }
+            
+            // 实时验证字段
+            validateFieldOnChange(fieldElement, rules, fieldName = '字段', formData = {}) {
+                const value = fieldElement.value;
+                const errors = this.validateField(value, rules, fieldName, formData);
+                
+                const formGroup = fieldElement.closest('.form-group');
+                if (!formGroup) return;
+                
+                const feedback = formGroup.querySelector('.invalid-feedback');
+                if (!feedback) return;
+                
+                if (errors.length > 0) {
+                    formGroup.classList.remove('is-valid');
+                    formGroup.classList.add('is-invalid');
+                    feedback.textContent = errors[0];
+                } else if (value) {
+                    formGroup.classList.remove('is-invalid');
+                    formGroup.classList.add('is-valid');
+                    feedback.textContent = '';
+                } else {
+                    formGroup.classList.remove('is-invalid');
+                    formGroup.classList.remove('is-valid');
+                    feedback.textContent = '';
+                }
+            }
+            
+            // 初始化实时验证
+            initRealTimeValidation(formElement, validationRules) {
+                Object.entries(validationRules).forEach(([fieldName, rules]) => {
+                    const field = formElement.querySelector(`[name="${fieldName}"]`);
+                    if (!field) return;
+                    
+                    field.addEventListener('input', () => {
+                        const formData = this.getFormData(formElement);
+                        this.validateFieldOnChange(field, rules, fieldName, formData);
+                    });
+                    
+                    field.addEventListener('blur', () => {
+                        const formData = this.getFormData(formElement);
+                        this.validateFieldOnChange(field, rules, fieldName, formData);
+                    });
+                });
+            }
+        }
+        
+        // 创建验证服务实例
+        const validationService = new ValidationService();
+        
+        // 将验证服务暴露到全局作用域
+        window.validationService = validationService;
+        
+        // 示例测试函数
+        function testRequired() {
+            const input = document.getElementById('requiredInput');
+            const message = document.getElementById('requiredMessage');
+            
+            const errors = validationService.validateField(input.value, ['required'], '内容');
+            
+            if (errors.length > 0) {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+                message.className = 'validation-message invalid';
+                message.textContent = errors[0];
+            } else {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+                message.className = 'validation-message valid';
+                message.textContent = '验证通过';
+            }
+        }
+        
+        function testLength() {
+            const input = document.getElementById('lengthInput');
+            const message = document.getElementById('lengthMessage');
+            
+            const errors = validationService.validateField(input.value, [{ length: { min: 6, max: 12 } }], '内容');
+            
+            if (errors.length > 0) {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+                message.className = 'validation-message invalid';
+                message.textContent = errors[0];
+            } else {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+                message.className = 'validation-message valid';
+                message.textContent = '验证通过';
+            }
+        }
+        
+        function testNumber() {
+            const input = document.getElementById('numberInput');
+            const message = document.getElementById('numberMessage');
+            
+            const errors = validationService.validateField(input.value, ['number'], '内容');
+            
+            if (errors.length > 0) {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+                message.className = 'validation-message invalid';
+                message.textContent = errors[0];
+            } else {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+                message.className = 'validation-message valid';
+                message.textContent = '验证通过';
+            }
+        }
+        
+        function testEmail() {
+            const input = document.getElementById('emailInput');
+            const message = document.getElementById('emailMessage');
+            
+            const errors = validationService.validateField(input.value, ['email'], '邮箱');
+            
+            if (errors.length > 0) {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+                message.className = 'validation-message invalid';
+                message.textContent = errors[0];
+            } else {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+                message.className = 'validation-message valid';
+                message.textContent = '验证通过';
+            }
+        }
+        
+        function testPhone() {
+            const input = document.getElementById('phoneInput');
+            const message = document.getElementById('phoneMessage');
+            
+            const errors = validationService.validateField(input.value, ['phone'], '手机号');
+            
+            if (errors.length > 0) {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+                message.className = 'validation-message invalid';
+                message.textContent = errors[0];
+            } else {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+                message.className = 'validation-message valid';
+                message.textContent = '验证通过';
+            }
+        }
+        
+        function testIdCard() {
+            const input = document.getElementById('idCardInput');
+            const message = document.getElementById('idCardMessage');
+            
+            const errors = validationService.validateField(input.value, ['idCard'], '身份证号');
+            
+            if (errors.length > 0) {
+                input.classList.remove('valid');
+                input.classList.add('invalid');
+                message.className = 'validation-message invalid';
+                message.textContent = errors[0];
+            } else {
+                input.classList.remove('invalid');
+                input.classList.add('valid');
+                message.className = 'validation-message valid';
+                message.textContent = '验证通过';
+            }
+        }
+        
+        // 表单验证示例
+        document.addEventListener('DOMContentLoaded', () => {
+            const testForm = document.getElementById('testForm');
+            
+            // 表单验证规则
+            const validationRules = {
+                username: [
+                    'required',
+                    { length: { min: 3, max: 20 } }
+                ],
+                email: [
+                    'required',
+                    'email'
+                ],
+                phone: [
+                    'required',
+                    'phone'
+                ],
+                password: [
+                    'required',
+                    { passwordStrength: { strength: 'strong' } }
+                ],
+                confirmPassword: [
+                    'required',
+                    { confirmPassword: { field: 'password' } }
+                ]
+            };
+            
+            // 初始化实时验证
+            validationService.initRealTimeValidation(testForm, validationRules);
+            
+            // 表单提交事件
+            testForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const isValid = validationService.validateDomForm(testForm, validationRules);
+                if (isValid) {
+                    const formData = validationService.getFormData(testForm);
+                    alert('表单验证通过！\n' + JSON.stringify(formData, null, 2));
+                }
+            });
+            
+            // 表单重置事件
+            testForm.addEventListener('reset', () => {
+                validationService.clearErrors(testForm);
+            });
+            
+            // 显示验证服务代码
+            const codeBlock = document.getElementById('codeBlock');
+            codeBlock.textContent = `// 验证服务类
+class ValidationService {
+    constructor() {
+        // 验证规则
+        this.rules = {
+            required: { validate, message },
+            length: { validate, message },
+            minLength: { validate, message },
+            maxLength: { validate, message },
+            number: { validate, message },
+            integer: { validate, message },
+            positiveInteger: { validate, message },
+            range: { validate, message },
+            email: { validate, message },
+            phone: { validate, message },
+            idCard: { validate, message },
+            url: { validate, message },
+            zipCode: { validate, message },
+            bankCard: { validate, message },
+            passwordStrength: { validate, message },
+            confirmPassword: { validate, message },
+            custom: { validate, message }
+        };
+    }
+    
+    // 方法：addRule, getRule, validateField, validateForm
+    // 方法：validateDomForm, getFormData, showErrors, clearErrors
+    // 方法：validateFieldOnChange, initRealTimeValidation
+}
+
+// 验证服务实例
+const validationService = new ValidationService();
+
+// 表单验证规则示例
+const validationRules = {
+    username: [
+        'required',
+        { length: { min: 3, max: 20 } }
+    ],
+    email: [
+        'required',
+        'email'
+    ],
+    phone: [
+        'required',
+        'phone'
+    ],
+    password: [
+        'required',
+        { passwordStrength: { strength: 'strong' } }
+    ],
+    confirmPassword: [
+        'required',
+        { confirmPassword: { field: 'password' } }
+    ]
+};
+
+// 初始化实时验证
+validationService.initRealTimeValidation(formElement, validationRules);
+
+// 表单提交验证
+formElement.addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const isValid = validationService.validateDomForm(formElement, validationRules);
+    if (isValid) {
+        // 表单验证通过，处理提交逻辑
+    }
+});`;
+        });
+    </script>
+</body>
+</html>

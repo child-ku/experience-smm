@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡片组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .card {
+            border: none;
+            border-radius: 0.375rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #343a40;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #218838;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+            border-color: #545b62;
+        }
+        .btn-outline-primary {
+            border-color: #007bff;
+            color: #007bff;
+        }
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+        .card-body {
+            padding: 1.25rem;
+        }
+        .card-text {
+            color: #6c757d;
+            margin-bottom: 0.75rem;
+        }
+        .card-text:last-child {
+            margin-bottom: 0;
+        }
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #343a40;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 0.375rem 0.375rem 0 0;
+        }
+        .card-image-bottom {
+            border-radius: 0 0 0.375rem 0.375rem;
+        }
+        .card-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .card-list-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-list-item:last-child {
+            border-bottom: none;
+        }
+        .card-list-item-icon {
+            color: #6c757d;
+            margin-right: 0.5rem;
+        }
+        .card-list-item-content {
+            flex: 1;
+        }
+        .card-list-item-value {
+            font-weight: 500;
+            color: #343a40;
+        }
+        .card-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .card-badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .card-badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .card-badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .card-badge-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        .card-badge-secondary {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+        .card-progress {
+            margin-bottom: 1rem;
+        }
+        .progress {
+            height: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        .progress-bar {
+            background-color: #007bff;
+        }
+        .card-table {
+            margin-bottom: 0;
+        }
+        .card-table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+            vertical-align: middle;
+            padding: 0.75rem;
+        }
+        .card-table tbody td {
+            padding: 0.75rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .card-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .card-footer {
+            background-color: white;
+            border-top: 1px solid #e9ecef;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .card-footer-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .card-collapse {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .card-collapse.collapsed i {
+            transform: rotate(-90deg);
+        }
+        .card-collapse i {
+            transition: transform 0.3s;
+        }
+        .card-collapsible-body {
+            display: block;
+        }
+        .card-collapsible-body.collapsed {
+            display: none;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .card-grid .card {
+            margin-bottom: 0;
+        }
+        .card-empty {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .card-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+        .card-loading {
+            text-align: center;
+            padding: 3rem;
+        }
+        .card-loading i {
+            font-size: 2rem;
+            color: #007bff;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .card-tabs {
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 1rem;
+        }
+        .card-tabs .nav-tabs {
+            border-bottom: none;
+        }
+        .card-tabs .nav-link {
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: #6c757d;
+            padding: 0.75rem 1rem;
+            margin-bottom: -1px;
+        }
+        .card-tabs .nav-link:hover {
+            color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .card-tabs .nav-link.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+            background-color: white;
+        }
+        .card-tab-content {
+            padding: 1rem 0;
+        }
+        .card-tab-pane {
+            display: none;
+        }
+        .card-tab-pane.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- 基础卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="fa fa-info-circle"></i> 基础卡片
+            </h5>
+            <div class="card-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm">
+                    <i class="fa fa-edit"></i> 编辑
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm">
+                    <i class="fa fa-trash"></i> 删除
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="card-text">这是一个基础卡片示例，用于展示简单的信息内容。</p>
+            <p class="card-text">卡片可以包含标题、内容、操作按钮等元素，适用于各种信息展示场景。</p>
+        </div>
+        <div class="card-footer">
+            <p class="card-footer-text">最后更新：2023-01-01</p>
+            <div class="card-actions">
+                <button type="button" class="btn btn-primary btn-sm">
+                    <i class="fa fa-save"></i> 保存
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm">
+                    <i class="fa fa-close"></i> 关闭
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 统计卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="fa fa-bar-chart"></i> 统计信息
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="card-stats">
+                <div class="stat-item">
+                    <div class="stat-value">1258</div>
+                    <div class="stat-label">总资产数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">892</div>
+                    <div class="stat-label">在用资产</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">待维修</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">210</div>
+                    <div class="stat-label">闲置资产</div>
+                </div>
+            </div>
+            
+            <div class="card-progress">
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: 71%" aria-valuenow="71" aria-valuemin="0" aria-valuemax="100">
+                        资产使用率 71%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 列表卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="fa fa-list"></i> 最近操作
+            </h5>
+            <div class="card-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm">
+                    <i class="fa fa-refresh"></i> 刷新
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <ul class="card-list">
+                <li class="card-list-item">
+                    <div class="card-list-item-content">
+                        <i class="fa fa-plus card-list-item-icon"></i>
+                        <span>新增资产：笔记本电脑</span>
+                    </div>
+                    <span class="card-badge card-badge-success">成功</span>
+                </li>
+                <li class="card-list-item">
+                    <div class="card-list-item-content">
+                        <i class="fa fa-edit card-list-item-icon"></i>
+                        <span>编辑资产：打印机</span>
+                    </div>
+                    <span class="card-badge card-badge-info">已更新</span>
+                </li>
+                <li class="card-list-item">
+                    <div class="card-list-item-content">
+                        <i class="fa fa-trash card-list-item-icon"></i>
+                        <span>删除资产：旧显示器</span>
+                    </div>
+                    <span class="card-badge card-badge-danger">已删除</span>
+                </li>
+                <li class="card-list-item">
+                    <div class="card-list-item-content">
+                        <i class="fa fa-exchange card-list-item-icon"></i>
+                        <span>转移资产：投影仪</span>
+                    </div>
+                    <span class="card-badge card-badge-warning">待确认</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 图片卡片 -->
+    <div class="card">
+        <img src="https://via.placeholder.com/400x200" class="card-image" alt="卡片图片">
+        <div class="card-body">
+            <h5 class="card-title">图片卡片</h5>
+            <p class="card-text">这是一个包含图片的卡片示例，可以用于展示产品、资产等信息。</p>
+            <div class="card-actions">
+                <button type="button" class="btn btn-primary">
+                    <i class="fa fa-eye"></i> 查看详情
+                </button>
+                <button type="button" class="btn btn-outline-primary">
+                    <i class="fa fa-edit"></i> 编辑
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 可折叠卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <button type="button" class="card-collapse btn btn-link p-0" data-target="#collapseExample">
+                    <i class="fa fa-chevron-down"></i>
+                    可折叠卡片
+                </button>
+            </h5>
+            <div class="card-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm">
+                    <i class="fa fa-cog"></i> 设置
+                </button>
+            </div>
+        </div>
+        <div class="card-collapsible-body" id="collapseExample">
+            <div class="card-body">
+                <p class="card-text">这是可折叠卡片的内容区域，点击标题可以展开或折叠内容。</p>
+                <p class="card-text">可折叠卡片适用于内容较多需要节省空间的场景。</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 标签页卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="fa fa-tags"></i> 标签页卡片
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="card-tabs">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#tab1">基本信息</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tab2">详细信息</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tab3">操作历史</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-tab-content">
+                <div class="card-tab-pane active" id="tab1">
+                    <p class="card-text">这是基本信息标签页的内容。</p>
+                </div>
+                <div class="card-tab-pane" id="tab2">
+                    <p class="card-text">这是详细信息标签页的内容。</p>
+                </div>
+                <div class="card-tab-pane" id="tab3">
+                    <p class="card-text">这是操作历史标签页的内容。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 表格卡片 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="fa fa-table"></i> 表格卡片
+            </h5>
+            <div class="card-actions">
+                <button type="button" class="btn btn-primary btn-sm">
+                    <i class="fa fa-plus"></i> 新增
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <table class="table card-table">
+                <thead>
+                    <tr>
+                        <th>名称</th>
+                        <th>编码</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>笔记本电脑</td>
+                        <td>NB-001</td>
+                        <td><span class="card-badge card-badge-success">在用</span></td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm">
+                                <i class="fa fa-eye"></i> 查看
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>打印机</td>
+                        <td>PR-001</td>
+                        <td><span class="card-badge card-badge-warning">待维修</span></td>
+                        <td>
+                            <button type="button" class="btn btn-primary btn-sm">
+                                <i class="fa fa-eye"></i> 查看
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 空状态卡片 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="card-empty">
+                <i class="fa fa-inbox"></i>
+                <p>暂无数据</p>
+                <button type="button" class="btn btn-primary">
+                    <i class="fa fa-plus"></i> 新增数据
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载状态卡片 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="card-loading">
+                <i class="fa fa-spinner fa-spin"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 卡片网格 -->
+    <div class="card-grid">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">网格卡片 1</h5>
+                <p class="card-text">这是网格布局中的第一个卡片。</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">网格卡片 2</h5>
+                <p class="card-text">这是网格布局中的第二个卡片。</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">网格卡片 3</h5>
+                <p class="card-text">这是网格布局中的第三个卡片。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 卡片管理器
+        class CardManager {
+            constructor(options) {
+                this.cards = options.cards || [];
+                this.container = options.container || '.card-grid';
+                this.onCardClick = options.onCardClick || function() {};
+                this.onAction = options.onAction || function() {};
+                
+                this.init();
+            }
+            
+            init() {
+                this.renderCards();
+                this.bindEvents();
+            }
+            
+            renderCards() {
+                const container = document.querySelector(this.container);
+                if (!container) return;
+                
+                container.innerHTML = '';
+                
+                this.cards.forEach(card => {
+                    const cardElement = this.createCard(card);
+                    container.appendChild(cardElement);
+                });
+            }
+            
+            createCard(cardData) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.id = cardData.id;
+                
+                let html = '';
+                
+                // 卡片图片
+                if (cardData.image) {
+                    html += `<img src="${cardData.image}" class="card-image" alt="${cardData.title}">`;
+                }
+                
+                // 卡片头部
+                if (cardData.header) {
+                    html += `
+                        <div class="card-header">
+                            <h5 class="card-title">
+                                ${cardData.icon ? `<i class="${cardData.icon}"></i>` : ''} ${cardData.title}
+                            </h5>
+                            ${this.renderCardActions(cardData.actions)}
+                        </div>
+                    `;
+                }
+                
+                // 卡片内容
+                html += '<div class="card-body">';
+                
+                if (!cardData.header) {
+                    html += `<h5 class="card-title">${cardData.title}</h5>`;
+                }
+                
+                if (cardData.subtitle) {
+                    html += `<p class="card-subtitle">${cardData.subtitle}</p>`;
+                }
+                
+                if (cardData.content) {
+                    html += `<p class="card-text">${cardData.content}</p>`;
+                }
+                
+                // 统计数据
+                if (cardData.stats) {
+                    html += this.renderCardStats(cardData.stats);
+                }
+                
+                // 列表
+                if (cardData.list) {
+                    html += this.renderCardList(cardData.list);
+                }
+                
+                // 表格
+                if (cardData.table) {
+                    html += this.renderCardTable(cardData.table);
+                }
+                
+                // 进度条
+                if (cardData.progress) {
+                    html += this.renderCardProgress(cardData.progress);
+                }
+                
+                // 操作按钮
+                if (cardData.bodyActions) {
+                    html += `<div class="card-actions">${this.renderCardActions(cardData.bodyActions)}</div>`;
+                }
+                
+                html += '</div>';
+                
+                // 卡片底部
+                if (cardData.footer) {
+                    html += `
+                        <div class="card-footer">
+                            <p class="card-footer-text">${cardData.footer}</p>
+                            ${this.renderCardActions(cardData.footerActions)}
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = html;
+                return card;
+            }
+            
+            renderCardActions(actions) {
+                if (!actions || actions.length === 0) return '';
+                
+                let html = '<div class="card-actions">';
+                actions.forEach(action => {
+                    html += `
+                        <button type="button" class="btn ${action.class || 'btn-outline-primary'} ${action.size || 'btn-sm'}" data-action="${action.action}" data-id="${action.id || ''}">
+                            ${action.icon ? `<i class="${action.icon}"></i>` : ''} ${action.label}
+                        </button>
+                    `;
+                });
+                html += '</div>';
+                
+                return html;
+            }
+            
+            renderCardStats(stats) {
+                if (!stats || stats.length === 0) return '';
+                
+                let html = '<div class="card-stats">';
+                stats.forEach(stat => {
+                    html += `
+                        <div class="stat-item">
+                            <div class="stat-value">${stat.value}</div>
+                            <div class="stat-label">${stat.label}</div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                
+                return html;
+            }
+            
+            renderCardList(list) {
+                if (!list || list.length === 0) return '';
+                
+                let html = '<ul class="card-list">';
+                list.forEach(item => {
+                    html += `
+                        <li class="card-list-item">
+                            <div class="card-list-item-content">
+                                ${item.icon ? `<i class="${item.icon} card-list-item-icon"></i>` : ''}
+                                <span>${item.content}</span>
+                            </div>
+                            ${item.badge ? `<span class="card-badge ${item.badge.class}">${item.badge.text}</span>` : ''}
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                
+                return html;
+            }
+            
+            renderCardTable(table) {
+                if (!table) return '';
+                
+                let html = '<table class="table card-table"><thead><tr>';
+                
+                // 表头
+                table.columns.forEach(column => {
+                    html += `<th>${column}</th>`;
+                });
+                
+                html += '</tr></thead><tbody>';
+                
+                // 表体
+                table.data.forEach(row => {
+                    html += '<tr>';
+                    row.forEach(cell => {
+                        html += `<td>${cell}</td>`;
+                    });
+                    html += '</tr>';
+                });
+                
+                html += '</tbody></table>';
+                
+                return html;
+            }
+            
+            renderCardProgress(progress) {
+                if (!progress) return '';
+                
+                return `
+                    <div class="card-progress">
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: ${progress.percentage}%" aria-valuenow="${progress.percentage}" aria-valuemin="0" aria-valuemax="100">
+                                ${progress.label}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            bindEvents() {
+                const container = document.querySelector(this.container);
+                if (!container) return;
+                
+                // 卡片点击事件
+                container.addEventListener('click', (e) => {
+                    const card = e.target.closest('.card');
+                    if (card && !e.target.closest('.btn')) {
+                        const id = card.dataset.id;
+                        this.onCardClick(id);
+                    }
+                });
+                
+                // 操作按钮事件
+                container.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.btn[data-action]');
+                    if (btn) {
+                        const action = btn.dataset.action;
+                        const id = btn.dataset.id || btn.closest('.card').dataset.id;
+                        this.onAction(action, id);
+                    }
+                });
+                
+                // 可折叠卡片事件
+                document.querySelectorAll('.card-collapse').forEach(collapseBtn => {
+                    collapseBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const target = collapseBtn.dataset.target;
+                        const targetElement = document.querySelector(target);
+                        
+                        if (targetElement) {
+                            targetElement.classList.toggle('collapsed');
+                            collapseBtn.classList.toggle('collapsed');
+                        }
+                    });
+                });
+            }
+            
+            addCard(cardData) {
+                this.cards.push(cardData);
+                this.renderCards();
+            }
+            
+            removeCard(id) {
+                this.cards = this.cards.filter(card => card.id !== id);
+                this.renderCards();
+            }
+            
+            updateCard(id, cardData) {
+                const index = this.cards.findIndex(card => card.id === id);
+                if (index !== -1) {
+                    this.cards[index] = { ...this.cards[index], ...cardData };
+                    this.renderCards();
+                }
+            }
+            
+            showLoading() {
+                const container = document.querySelector(this.container);
+                if (container) {
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="card-loading">
+                                    <i class="fa fa-spinner fa-spin"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            showEmpty(message = '暂无数据') {
+                const container = document.querySelector(this.container);
+                if (container) {
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="card-empty">
+                                    <i class="fa fa-inbox"></i>
+                                    <p>${message}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+        
+        // 将CardManager暴露到全局作用域
+        window.CardManager = CardManager;
+        
+        // 默认卡片配置
+        window.defaultCardOptions = {
+            cards: [
+                {
+                    id: 1,
+                    title: '卡片 1',
+                    content: '这是一个示例卡片内容',
+                    actions: [
+                        { action: 'edit', label: '编辑', icon: 'fa fa-edit' },
+                        { action: 'delete', label: '删除', icon: 'fa fa-trash' }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: '卡片 2',
+                    content: '这是另一个示例卡片内容',
+                    actions: [
+                        { action: 'view', label: '查看', icon: 'fa fa-eye' },
+                        { action: 'edit', label: '编辑', icon: 'fa fa-edit' }
+                    ]
+                }
+            ],
+            container: '.card-grid',
+            onCardClick: function(id) {
+                console.log('Card clicked:', id);
+            },
+            onAction: function(action, id) {
+                console.log('Action:', action, 'ID:', id);
+            }
+        };
+    </script>
+</body>
+</html>

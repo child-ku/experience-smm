@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模态框组件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .modal-header {
+            background-color: #007bff;
+            color: white;
+            border-radius: 0.375rem 0.375rem 0 0;
+        }
+        .modal-header .btn-close {
+            color: white;
+            opacity: 1;
+        }
+        .modal-header .btn-close:hover {
+            opacity: 0.8;
+        }
+        .modal-footer {
+            border-top: 1px solid #e9ecef;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .alert {
+            margin-bottom: 1rem;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .modal-body {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- 确认对话框 -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmModalLabel">
+                        <i class="fa fa-question-circle"></i> 确认操作
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmMessage">您确定要执行此操作吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmBtn">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示信息对话框 -->
+    <div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="alertModalLabel">
+                        <i class="fa fa-info-circle"></i> 提示信息
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="alertContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 表单对话框 -->
+    <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="formModalLabel">
+                        <i class="fa fa-edit"></i> 表单标题
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="formAlert"></div>
+                    <form id="modalForm">
+                        <div id="formContent"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="formSubmitBtn">
+                        <span id="formSubmitText">保存</span>
+                        <span id="formSubmitSpinner" class="loading-spinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详情查看对话框 -->
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailModalLabel">
+                        <i class="fa fa-info-circle"></i> 详情信息
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="detailContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载对话框 -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="loading-spinner" style="width: 3rem; height: 3rem; border-width: 4px;"></div>
+                    <p class="mt-3" id="loadingText">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片预览对话框 -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalLabel">图片预览</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="previewImage" src="" alt="预览图片" class="img-fluid" style="max-height: 80vh;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 模态框管理器
+        const ModalManager = {
+            // 确认对话框
+            confirm: function(options) {
+                return new Promise((resolve) => {
+                    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+                    const modalTitle = document.getElementById('confirmModalLabel');
+                    const modalMessage = document.getElementById('confirmMessage');
+                    const confirmBtn = document.getElementById('confirmBtn');
+                    
+                    // 设置标题和消息
+                    if (options.title) {
+                        modalTitle.innerHTML = `<i class="fa fa-question-circle"></i> ${options.title}`;
+                    }
+                    if (options.message) {
+                        modalMessage.innerHTML = options.message;
+                    }
+                    
+                    // 设置确认按钮样式
+                    if (options.confirmClass) {
+                        confirmBtn.className = `btn ${options.confirmClass}`;
+                    } else {
+                        confirmBtn.className = 'btn btn-danger';
+                    }
+                    
+                    if (options.confirmText) {
+                        confirmBtn.textContent = options.confirmText;
+                    } else {
+                        confirmBtn.textContent = '确认';
+                    }
+                    
+                    // 确认按钮点击事件
+                    const confirmHandler = () => {
+                        modal.hide();
+                        resolve(true);
+                        confirmBtn.removeEventListener('click', confirmHandler);
+                    };
+                    
+                    confirmBtn.addEventListener('click', confirmHandler);
+                    
+                    // 模态框隐藏事件
+                    modal._element.addEventListener('hidden.bs.modal', () => {
+                        // 重置默认值
+                        modalTitle.innerHTML = '<i class="fa fa-question-circle"></i> 确认操作';
+                        modalMessage.textContent = '您确定要执行此操作吗？';
+                        confirmBtn.className = 'btn btn-danger';
+                        confirmBtn.textContent = '确认';
+                        confirmBtn.removeEventListener('click', confirmHandler);
+                    });
+                    
+                    modal.show();
+                });
+            },
+            
+            // 提示信息对话框
+            alert: function(options) {
+                return new Promise((resolve) => {
+                    const modal = new bootstrap.Modal(document.getElementById('alertModal'));
+                    const modalTitle = document.getElementById('alertModalLabel');
+                    const alertContent = document.getElementById('alertContent');
+                    
+                    // 设置标题
+                    if (options.title) {
+                        const icon = options.type === 'success' ? 'fa-check-circle' : 
+                                    options.type === 'warning' ? 'fa-exclamation-triangle' : 
+                                    options.type === 'danger' ? 'fa-times-circle' : 'fa-info-circle';
+                        modalTitle.innerHTML = `<i class="fa ${icon}"></i> ${options.title}`;
+                    }
+                    
+                    // 设置内容
+                    if (options.message) {
+                        const alertClass = options.type === 'success' ? 'alert-success' : 
+                                         options.type === 'warning' ? 'alert-warning' : 
+                                         options.type === 'danger' ? 'alert-danger' : 'alert-info';
+                        alertContent.innerHTML = `<div class="alert ${alertClass}">${options.message}</div>`;
+                    }
+                    
+                    // 模态框隐藏事件
+                    modal._element.addEventListener('hidden.bs.modal', () => {
+                        // 重置默认值
+                        modalTitle.innerHTML = '<i class="fa fa-info-circle"></i> 提示信息';
+                        alertContent.innerHTML = '';
+                        resolve();
+                    });
+                    
+                    modal.show();
+                });
+            },
+            
+            // 表单对话框
+            form: function(options) {
+                return new Promise((resolve) => {
+                    const modal = new bootstrap.Modal(document.getElementById('formModal'));
+                    const modalTitle = document.getElementById('formModalLabel');
+                    const formAlert = document.getElementById('formAlert');
+                    const formContent = document.getElementById('formContent');
+                    const formSubmitBtn = document.getElementById('formSubmitBtn');
+                    const formSubmitText = document.getElementById('formSubmitText');
+                    const formSubmitSpinner = document.getElementById('formSubmitSpinner');
+                    
+                    // 设置标题
+                    if (options.title) {
+                        modalTitle.innerHTML = `<i class="fa ${options.icon || 'fa-edit'}"></i> ${options.title}`;
+                    }
+                    
+                    // 设置表单内容
+                    if (options.content) {
+                        formContent.innerHTML = options.content;
+                    }
+                    
+                    // 表单提交事件
+                    const submitHandler = async () => {
+                        try {
+                            // 显示加载状态
+                            formSubmitText.style.display = 'none';
+                            formSubmitSpinner.style.display = 'inline-block';
+                            formSubmitBtn.disabled = true;
+                            formAlert.innerHTML = '';
+                            
+                            // 执行提交回调
+                            if (options.onSubmit) {
+                                const result = await options.onSubmit();
+                                if (result.success) {
+                                    modal.hide();
+                                    resolve(result.data);
+                                } else {
+                                    // 显示错误信息
+                                    formAlert.innerHTML = `<div class="alert alert-danger">${result.message}</div>`;
+                                }
+                            }
+                        } catch (error) {
+                            formAlert.innerHTML = `<div class="alert alert-danger">${error.message || '提交失败'}</div>`;
+                        } finally {
+                            // 恢复按钮状态
+                            formSubmitText.style.display = 'inline';
+                            formSubmitSpinner.style.display = 'none';
+                            formSubmitBtn.disabled = false;
+                        }
+                    };
+                    
+                    formSubmitBtn.addEventListener('click', submitHandler);
+                    
+                    // 模态框隐藏事件
+                    modal._element.addEventListener('hidden.bs.modal', () => {
+                        // 重置默认值
+                        modalTitle.innerHTML = '<i class="fa fa-edit"></i> 表单标题';
+                        formAlert.innerHTML = '';
+                        formContent.innerHTML = '';
+                        formSubmitBtn.removeEventListener('click', submitHandler);
+                    });
+                    
+                    modal.show();
+                });
+            },
+            
+            // 详情查看对话框
+            detail: function(options) {
+                return new Promise((resolve) => {
+                    const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+                    const modalTitle = document.getElementById('detailModalLabel');
+                    const detailContent = document.getElementById('detailContent');
+                    
+                    // 设置标题
+                    if (options.title) {
+                        modalTitle.innerHTML = `<i class="fa ${options.icon || 'fa-info-circle'}"></i> ${options.title}`;
+                    }
+                    
+                    // 设置详情内容
+                    if (options.content) {
+                        detailContent.innerHTML = options.content;
+                    }
+                    
+                    // 模态框隐藏事件
+                    modal._element.addEventListener('hidden.bs.modal', () => {
+                        // 重置默认值
+                        modalTitle.innerHTML = '<i class="fa fa-info-circle"></i> 详情信息';
+                        detailContent.innerHTML = '';
+                        resolve();
+                    });
+                    
+                    modal.show();
+                });
+            },
+            
+            // 加载对话框
+            loading: function(text = '加载中...') {
+                const modal = new bootstrap.Modal(document.getElementById('loadingModal'), {
+                    backdrop: 'static',
+                    keyboard: false
+                });
+                const loadingText = document.getElementById('loadingText');
+                
+                if (text) {
+                    loadingText.textContent = text;
+                }
+                
+                modal.show();
+                
+                return {
+                    hide: () => {
+                        modal.hide();
+                        loadingText.textContent = '加载中...';
+                    }
+                };
+            },
+            
+            // 图片预览对话框
+            image: function(options) {
+                return new Promise((resolve) => {
+                    const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+                    const modalTitle = document.getElementById('imageModalLabel');
+                    const previewImage = document.getElementById('previewImage');
+                    
+                    // 设置标题
+                    if (options.title) {
+                        modalTitle.textContent = options.title;
+                    }
+                    
+                    // 设置图片
+                    if (options.src) {
+                        previewImage.src = options.src;
+                        previewImage.alt = options.alt || '预览图片';
+                    }
+                    
+                    // 模态框隐藏事件
+                    modal._element.addEventListener('hidden.bs.modal', () => {
+                        // 重置默认值
+                        modalTitle.textContent = '图片预览';
+                        previewImage.src = '';
+                        previewImage.alt = '预览图片';
+                        resolve();
+                    });
+                    
+                    modal.show();
+                });
+            }
+        };
+        
+        // 将ModalManager暴露到全局作用域
+        window.ModalManager = ModalManager;
+    </script>
+</body>
+</html>
