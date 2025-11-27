@@ -1,4 +1,11 @@
-target/
+# Maven
+*.class
+*.war
+*.ear
+*.jar
+.mvn/
+mvnw
+mvnw.cmd
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
@@ -10,8 +17,49 @@ buildNumber.properties
 # https://maven.apache.org/wrapper/#usage-without-binary-jar
 .mvn/wrapper/maven-wrapper.jar
 
-# Eclipse m2e generated files
-# Eclipse Core
-.project
-# JDT-specific (Eclipse Java Development Tools)
+# IDE
+.idea/
+*.ipr
+*.iws
+*.iml
 .classpath
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+spring.log
+
+# Temp
+*.tmp
+*.temp
+.cache/
+
+# Database
+*.sql
+*.db
+*.sqlite
+
+# Configuration
+*.properties
+*.yml
+*.yaml
+!src/main/resources/application.properties
+
+# Target
+target/
+
+# Uploads
+uploads/
+files/
+
+# Java
+*.java~

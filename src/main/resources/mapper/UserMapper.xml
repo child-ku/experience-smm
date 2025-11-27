@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.contract.mapper.UserMapper">
+
+    <resultMap id="userResultMap" type="com.contract.model.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="name" column="name"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="department" column="department"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <collection property="roles" ofType="com.contract.model.Role">
+            <id property="id" column="role_id"/>
+            <result property="name" column="role_name"/>
+            <result property="description" column="role_description"/>
+            <collection property="permissions" ofType="com.contract.model.Permission">
+                <id property="id" column="permission_id"/>
+                <result property="name" column="permission_name"/>
+                <result property="code" column="permission_code"/>
+                <result property="description" column="permission_description"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <select id="findByUsername" parameterType="string" resultMap="userResultMap">
+        SELECT u.*, r.id as role_id, r.name as role_name, r.description as role_description,
+               p.id as permission_id, p.name as permission_name, p.code as permission_code,
+               p.description as permission_description
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        LEFT JOIN sys_role_permission rp ON r.id = rp.role_id
+        LEFT JOIN sys_permission p ON rp.permission_id = p.id
+        WHERE u.username = #{username}
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="userResultMap">
+        SELECT u.*, r.id as role_id, r.name as role_name, r.description as role_description,
+               p.id as permission_id, p.name as permission_name, p.code as permission_code,
+               p.description as permission_description
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        LEFT JOIN sys_role_permission rp ON r.id = rp.role_id
+        LEFT JOIN sys_permission p ON rp.permission_id = p.id
+        WHERE u.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="userResultMap">
+        SELECT u.*, r.id as role_id, r.name as role_name, r.description as role_description,
+               p.id as permission_id, p.name as permission_name, p.code as permission_code,
+               p.description as permission_description
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        LEFT JOIN sys_role_permission rp ON r.id = rp.role_id
+        LEFT JOIN sys_permission p ON rp.permission_id = p.id
+    </select>
+
+    <insert id="insert" parameterType="com.contract.model.User">
+        INSERT INTO sys_user (username, password, name, email, phone, department, status)
+        VALUES (#{username}, #{password}, #{name}, #{email}, #{phone}, #{department}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.contract.model.User">
+        UPDATE sys_user SET
+            username = #{username},
+            password = #{password},
+            name = #{name},
+            email = #{email},
+            phone = #{phone},
+            department = #{department},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <select id="findByRoleName" parameterType="string" resultMap="userResultMap">
+        SELECT u.*, r.id as role_id, r.name as role_name, r.description as role_description,
+               p.id as permission_id, p.name as permission_name, p.code as permission_code,
+               p.description as permission_description
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON u.id = ur.user_id
+        LEFT JOIN sys_role r ON ur.role_id = r.id
+        LEFT JOIN sys_role_permission rp ON r.id = rp.role_id
+        LEFT JOIN sys_permission p ON rp.permission_id = p.id
+        WHERE r.name = #{roleName}
+    </select>
+</mapper>
