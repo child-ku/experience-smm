@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.essm.mapper.UseApplicationMapper">
+    <resultMap id="applicationResultMap" type="com.essm.entity.UseApplication">
+        <id property="id" column="id"/>
+        <result property="assetId" column="asset_id"/>
+        <result property="applicantId" column="applicant_id"/>
+        <result property="applyDate" column="apply_date"/>
+        <result property="reason" column="reason"/>
+        <result property="expectedUseTime" column="expected_use_time"/>
+        <result property="status" column="status"/>
+        <result property="approverId" column="approver_id"/>
+        <result property="approveDate" column="approve_date"/>
+        <result property="approveComment" column="approve_comment"/>
+        <result property="issuerId" column="issuer_id"/>
+        <result property="issueDate" column="issue_date"/>
+        
+        <association property="asset" column="asset_id" javaType="com.essm.entity.Asset">
+            <id property="id" column="asset_id"/>
+            <result property="name" column="asset_name"/>
+            <result property="specification" column="asset_specification"/>
+        </association>
+        
+        <association property="applicant" column="applicant_id" javaType="com.essm.entity.User">
+            <id property="id" column="applicant_id"/>
+            <result property="realName" column="applicant_name"/>
+        </association>
+        
+        <association property="approver" column="approver_id" javaType="com.essm.entity.User">
+            <id property="id" column="approver_id"/>
+            <result property="realName" column="approver_name"/>
+        </association>
+        
+        <association property="issuer" column="issuer_id" javaType="com.essm.entity.User">
+            <id property="id" column="issuer_id"/>
+            <result property="realName" column="issuer_name"/>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="applicationResultMap">
+        SELECT ua.*,
+               a.name as asset_name, a.specification as asset_specification,
+               u1.real_name as applicant_name,
+               u2.real_name as approver_name,
+               u3.real_name as issuer_name
+        FROM 领用_application ua
+        LEFT JOIN asset a ON ua.asset_id = a.id
+        LEFT JOIN user u1 ON ua.applicant_id = u1.id
+        LEFT JOIN user u2 ON ua.approver_id = u2.id
+        LEFT JOIN user u3 ON ua.issuer_id = u3.id
+    </select>
+
+    <select id="findByCondition" parameterType="map" resultMap="applicationResultMap">
+        SELECT ua.*,
+               a.name as asset_name, a.specification as asset_specification,
+               u1.real_name as applicant_name,
+               u2.real_name as approver_name,
+               u3.real_name as issuer_name
+        FROM 领用_application ua
+        LEFT JOIN asset a ON ua.asset_id = a.id
+        LEFT JOIN user u1 ON ua.applicant_id = u1.id
+        LEFT JOIN user u2 ON ua.approver_id = u2.id
+        LEFT JOIN user u3 ON ua.issuer_id = u3.id
+        <where>
+            <if test="status != null">AND ua.status = #{status}</if>
+            <if test="applicantId != null">AND ua.applicant_id = #{applicantId}</if>
+        </where>
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="applicationResultMap">
+        SELECT ua.*,
+               a.name as asset_name, a.specification as asset_specification,
+               u1.real_name as applicant_name,
+               u2.real_name as approver_name,
+               u3.real_name as issuer_name
+        FROM 领用_application ua
+        LEFT JOIN asset a ON ua.asset_id = a.id
+        LEFT JOIN user u1 ON ua.applicant_id = u1.id
+        LEFT JOIN user u2 ON ua.approver_id = u2.id
+        LEFT JOIN user u3 ON ua.issuer_id = u3.id
+        WHERE ua.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.essm.entity.UseApplication">
+        INSERT INTO 领用_application (asset_id, applicant_id, reason, expected_use_time, status)
+        VALUES (#{assetId}, #{applicantId}, #{reason}, #{expectedUseTime}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.essm.entity.UseApplication">
+        UPDATE 领用_application
+        SET asset_id = #{assetId}, applicant_id = #{applicantId}, reason = #{reason}, expected_use_time = #{expectedUseTime},
+            status = #{status}, approver_id = #{approverId}, approve_date = NOW(), approve_comment = #{approveComment},
+            issuer_id = #{issuerId}, issue_date = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM 领用_application WHERE id = #{id}
+    </delete>
+</mapper>
