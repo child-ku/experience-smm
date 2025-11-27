@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.contract.mapper.ContractMapper">
+
+    <resultMap id="contractResultMap" type="com.contract.model.Contract">
+        <id property="id" column="id"/>
+        <result property="contractNo" column="contract_no"/>
+        <result property="contractName" column="contract_name"/>
+        <result property="contractType" column="contract_type"/>
+        <result property="counterparty" column="counterparty"/>
+        <result property="amount" column="amount"/>
+        <result property="signDate" column="sign_date"/>
+        <result property="effectiveDate" column="effective_date"/>
+        <result property="expireDate" column="expire_date"/>
+        <result property="mainClauses" column="main_clauses"/>
+        <result property="deliveryContent" column="delivery_content"/>
+        <result property="serviceStandard" column="service_standard"/>
+        <result property="liability" column="liability"/>
+        <result property="status" column="status"/>
+        <result property="creatorId" column="creator_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="creator" javaType="com.contract.model.User">
+            <id property="id" column="creator_id"/>
+            <result property="name" column="creator_name"/>
+            <result property="department" column="creator_department"/>
+        </association>
+        <collection property="attachments" ofType="com.contract.model.ContractAttachment">
+            <id property="id" column="attachment_id"/>
+            <result property="fileName" column="attachment_name"/>
+            <result property="filePath" column="attachment_path"/>
+            <result property="fileSize" column="attachment_size"/>
+            <result property="uploadTime" column="upload_time"/>
+        </collection>
+        <collection property="approvals" ofType="com.contract.model.ContractApproval">
+            <id property="id" column="approval_id"/>
+            <result property="approvalLevel" column="approval_level"/>
+            <result property="approvalOpinion" column="approval_opinion"/>
+            <result property="approvalResult" column="approval_result"/>
+            <result property="approvalTime" column="approval_time"/>
+            <association property="approver" javaType="com.contract.model.User">
+                <id property="id" column="approver_id"/>
+                <result property="name" column="approver_name"/>
+            </association>
+        </collection>
+    </resultMap>
+
+    <select id="findAll" resultMap="contractResultMap">
+        SELECT c.*, u.name as creator_name, u.department as creator_department,
+               ca.id as attachment_id, ca.file_name as attachment_name, ca.file_path as attachment_path,
+               ca.file_size as attachment_size, ca.upload_time as upload_time,
+               ca.uploader_id as uploader_id,
+               ap.id as approval_id, ap.approval_level as approval_level,
+               ap.approval_opinion as approval_opinion, ap.approval_result as approval_result,
+               ap.approval_time as approval_time, ap.approver_id as approver_id,
+               au.name as approver_name
+        FROM contract c
+        LEFT JOIN sys_user u ON c.creator_id = u.id
+        LEFT JOIN contract_attachment ca ON c.id = ca.contract_id
+        LEFT JOIN contract_approval ap ON c.id = ap.contract_id
+        LEFT JOIN sys_user au ON ap.approver_id = au.id
+        ORDER BY c.create_time DESC
+    </select>
+
+    <select id="findByCreatorId" parameterType="int" resultMap="contractResultMap">
+        SELECT c.*, u.name as creator_name, u.department as creator_department,
+               ca.id as attachment_id, ca.file_name as attachment_name, ca.file_path as attachment_path,
+               ca.file_size as attachment_size, ca.upload_time as upload_time,
+               ca.uploader_id as uploader_id,
+               ap.id as approval_id, ap.approval_level as approval_level,
+               ap.approval_opinion as approval_opinion, ap.approval_result as approval_result,
+               ap.approval_time as approval_time, ap.approver_id as approver_id,
+               au.name as approver_name
+        FROM contract c
+        LEFT JOIN sys_user u ON c.creator_id = u.id
+        LEFT JOIN contract_attachment ca ON c.id = ca.contract_id
+        LEFT JOIN contract_approval ap ON c.id = ap.contract_id
+        LEFT JOIN sys_user au ON ap.approver_id = au.id
+        WHERE c.creator_id = #{creatorId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <select id="findByDepartment" parameterType="string" resultMap="contractResultMap">
+        SELECT c.*, u.name as creator_name, u.department as creator_department,
+               ca.id as attachment_id, ca.file_name as attachment_name, ca.file_path as attachment_path,
+               ca.file_size as attachment_size, ca.upload_time as upload_time,
+               ca.uploader_id as uploader_id,
+               ap.id as approval_id, ap.approval_level as approval_level,
+               ap.approval_opinion as approval_opinion, ap.approval_result as approval_result,
+               ap.approval_time as approval_time, ap.approver_id as approver_id,
+               au.name as approver_name
+        FROM contract c
+        LEFT JOIN sys_user u ON c.creator_id = u.id
+        LEFT JOIN contract_attachment ca ON c.id = ca.contract_id
+        LEFT JOIN contract_approval ap ON c.id = ap.contract_id
+        LEFT JOIN sys_user au ON ap.approver_id = au.id
+        WHERE u.department = #{department}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="contractResultMap">
+        SELECT c.*, u.name as creator_name, u.department as creator_department,
+               ca.id as attachment_id, ca.file_name as attachment_name, ca.file_path as attachment_path,
+               ca.file_size as attachment_size, ca.upload_time as upload_time,
+               ca.uploader_id as uploader_id,
+               ap.id as approval_id, ap.approval_level as approval_level,
+               ap.approval_opinion as approval_opinion, ap.approval_result as approval_result,
+               ap.approval_time as approval_time, ap.approver_id as approver_id,
+               au.name as approver_name
+        FROM contract c
+        LEFT JOIN sys_user u ON c.creator_id = u.id
+        LEFT JOIN contract_attachment ca ON c.id = ca.contract_id
+        LEFT JOIN contract_approval ap ON c.id = ap.contract_id
+        LEFT JOIN sys_user au ON ap.approver_id = au.id
+        WHERE c.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.contract.model.Contract">
+        INSERT INTO contract (
+            contract_no, contract_name, contract_type, counterparty, amount,
+            sign_date, effective_date, expire_date, main_clauses, delivery_content,
+            service_standard, liability, status, creator_id
+        ) VALUES (
+            #{contractNo}, #{contractName}, #{contractType}, #{counterparty}, #{amount},
+            #{signDate}, #{effectiveDate}, #{expireDate}, #{mainClauses}, #{deliveryContent},
+            #{serviceStandard}, #{liability}, #{status}, #{creatorId}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.contract.model.Contract">
+        UPDATE contract SET
+            contract_no = #{contractNo},
+            contract_name = #{contractName},
+            contract_type = #{contractType},
+            counterparty = #{counterparty},
+            amount = #{amount},
+            sign_date = #{signDate},
+            effective_date = #{effectiveDate},
+            expire_date = #{expireDate},
+            main_clauses = #{mainClauses},
+            delivery_content = #{deliveryContent},
+            service_standard = #{serviceStandard},
+            liability = #{liability},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM contract WHERE id = #{id}
+    </delete>
+
+    <select id="findByStatus" parameterType="string" resultMap="contractResultMap">
+        SELECT c.*, u.name as creator_name, u.department as creator_department,
+               ca.id as attachment_id, ca.file_name as attachment_name, ca.file_path as attachment_path,
+               ca.file_size as attachment_size, ca.upload_time as upload_time,
+               ca.uploader_id as uploader_id,
+               ap.id as approval_id, ap.approval_level as approval_level,
+               ap.approval_opinion as approval_opinion, ap.approval_result as approval_result,
+               ap.approval_time as approval_time, ap.approver_id as approver_id,
+               au.name as approver_name
+        FROM contract c
+        LEFT JOIN sys_user u ON c.creator_id = u.id
+        LEFT JOIN contract_attachment ca ON c.id = ca.contract_id
+        LEFT JOIN contract_approval ap ON c.id = ap.contract_id
+        LEFT JOIN sys_user au ON ap.approver_id = au.id
+        WHERE c.status = #{status}
+        ORDER BY c.create_time DESC
+    </select>
+</mapper>

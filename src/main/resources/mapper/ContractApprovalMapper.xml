@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.contract.mapper.ContractApprovalMapper">
+
+    <resultMap id="approvalResultMap" type="com.contract.model.ContractApproval">
+        <id property="id" column="id"/>
+        <result property="contractId" column="contract_id"/>
+        <result property="approverId" column="approver_id"/>
+        <result property="approvalLevel" column="approval_level"/>
+        <result property="approvalOpinion" column="approval_opinion"/>
+        <result property="approvalResult" column="approval_result"/>
+        <result property="approvalTime" column="approval_time"/>
+        <association property="approver" javaType="com.contract.model.User">
+            <id property="id" column="approver_id"/>
+            <result property="name" column="approver_name"/>
+            <result property="department" column="approver_department"/>
+        </association>
+    </resultMap>
+
+    <select id="findByContractId" parameterType="int" resultMap="approvalResultMap">
+        SELECT ap.*, u.name as approver_name, u.department as approver_department
+        FROM contract_approval ap
+        LEFT JOIN sys_user u ON ap.approver_id = u.id
+        WHERE ap.contract_id = #{contractId}
+        ORDER BY ap.approval_level, ap.approval_time
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="approvalResultMap">
+        SELECT ap.*, u.name as approver_name, u.department as approver_department
+        FROM contract_approval ap
+        LEFT JOIN sys_user u ON ap.approver_id = u.id
+        WHERE ap.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.contract.model.ContractApproval">
+        INSERT INTO contract_approval (
+            contract_id, approver_id, approval_level, approval_opinion, approval_result
+        ) VALUES (
+            #{contractId}, #{approverId}, #{approvalLevel}, #{approvalOpinion}, #{approvalResult}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.contract.model.ContractApproval">
+        UPDATE contract_approval SET
+            approval_opinion = #{approvalOpinion},
+            approval_result = #{approvalResult},
+            approval_time = NOW()
+        WHERE id = #{id}
+    </update>
+</mapper>
