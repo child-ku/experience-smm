@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.essm.mapper.AssetHistoryMapper">
+    <resultMap id="historyResultMap" type="com.essm.entity.AssetHistory">
+        <id property="id" column="id"/>
+        <result property="assetId" column="asset_id"/>
+        <result property="operationType" column="operation_type"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="operationDate" column="operation_date"/>
+        <result property="description" column="description"/>
+        
+        <association property="operator" column="operator_id" javaType="com.essm.entity.User">
+            <id property="id" column="operator_id"/>
+            <result property="realName" column="operator_name"/>
+        </association>
+    </resultMap>
+
+    <select id="findByAssetId" parameterType="int" resultMap="historyResultMap">
+        SELECT ah.*, u.real_name as operator_name
+        FROM asset_history ah
+        LEFT JOIN user u ON ah.operator_id = u.id
+        WHERE ah.asset_id = #{assetId}
+        ORDER BY ah.operation_date DESC
+    </select>
+
+    <insert id="insert" parameterType="com.essm.entity.AssetHistory">
+        INSERT INTO asset_history (asset_id, operation_type, operator_id, description)
+        VALUES (#{assetId}, #{operationType}, #{operatorId}, #{description})
+    </insert>
+</mapper>

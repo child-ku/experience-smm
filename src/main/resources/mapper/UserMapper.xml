@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.essm.mapper.UserMapper">
+    <resultMap id="userResultMap" type="com.essm.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="departmentId" column="department_id"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <association property="department" column="department_id" javaType="com.essm.entity.Department">
+            <id property="id" column="dept_id"/>
+            <result property="name" column="dept_name"/>
+            <result property="description" column="dept_description"/>
+        </association>
+    </resultMap>
+
+    <select id="findByUsername" parameterType="string" resultMap="userResultMap">
+        SELECT u.*, d.id as dept_id, d.name as dept_name, d.description as dept_description
+        FROM user u
+        LEFT JOIN department d ON u.department_id = d.id
+        WHERE u.username = #{username}
+    </select>
+
+    <select id="findById" parameterType="int" resultMap="userResultMap">
+        SELECT u.*, d.id as dept_id, d.name as dept_name, d.description as dept_description
+        FROM user u
+        LEFT JOIN department d ON u.department_id = d.id
+        WHERE u.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="userResultMap">
+        SELECT u.*, d.id as dept_id, d.name as dept_name, d.description as dept_description
+        FROM user u
+        LEFT JOIN department d ON u.department_id = d.id
+    </select>
+
+    <select id="findByDepartmentId" parameterType="int" resultMap="userResultMap">
+        SELECT u.*, d.id as dept_id, d.name as dept_name, d.description as dept_description
+        FROM user u
+        LEFT JOIN department d ON u.department_id = d.id
+        WHERE u.department_id = #{departmentId}
+    </select>
+
+    <insert id="insert" parameterType="com.essm.entity.User">
+        INSERT INTO user (username, password, real_name, email, phone, department_id, role, status)
+        VALUES (#{username}, #{password}, #{realName}, #{email}, #{phone}, #{departmentId}, #{role}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.essm.entity.User">
+        UPDATE user
+        SET username = #{username}, password = #{password}, real_name = #{realName}, email = #{email},
+            phone = #{phone}, department_id = #{departmentId}, role = #{role}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+</mapper>
