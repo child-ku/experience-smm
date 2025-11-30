@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+        "http://struts.apache.org/dtds/struts-2.5.dtd">
+
+<struts>
+    <!-- 配置常量 -->
+    <constant name="struts.enable.DynamicMethodInvocation" value="false" />
+    <constant name="struts.devMode" value="true" />
+    <constant name="struts.i18n.encoding" value="UTF-8" />
+    <constant name="struts.action.extension" value="action," />
+
+    <!-- 配置包 -->
+    <package name="default" extends="struts-default" namespace="/">
+        <!-- 登录Action -->
+        <action name="login" class="com.esmm.training.action.LoginAction" method="execute">
+            <result name="success" type="redirect">index.action</result>
+            <result name="error">/login.jsp</result>
+        </action>
+
+        <!-- 首页Action -->
+        <action name="index" class="com.esmm.training.action.IndexAction" method="execute">
+            <result name="success">/WEB-INF/views/index.jsp</result>
+        </action>
+
+        <!-- 个人需求申报Action -->
+        <action name="personalDemand" class="com.esmm.training.action.PersonalDemandAction" method="execute">
+            <result name="success">/WEB-INF/views/personalDemand.jsp</result>
+        </action>
+
+        <!-- 提交个人需求Action -->
+        <action name="submitPersonalDemand" class="com.esmm.training.action.PersonalDemandAction" method="submit">
+            <result name="success" type="redirect">personalDemand.action</result>
+            <result name="error">/WEB-INF/views/personalDemand.jsp</result>
+        </action>
+
+        <!-- 需求调研Action -->
+        <action name="survey" class="com.esmm.training.action.SurveyAction" method="execute">
+            <result name="success">/WEB-INF/views/survey.jsp</result>
+        </action>
+
+        <!-- 提交调研问卷Action -->
+        <action name="submitSurvey" class="com.esmm.training.action.SurveyAction" method="submit">
+            <result name="success" type="redirect">survey.action</result>
+            <result name="error">/WEB-INF/views/survey.jsp</result>
+        </action>
+
+        <!-- 需求分析Action -->
+        <action name="demandAnalysis" class="com.esmm.training.action.DemandAnalysisAction" method="execute">
+            <result name="success">/WEB-INF/views/demandAnalysis.jsp</result>
+        </action>
+
+        <!-- 生成需求分析报告Action -->
+        <action name="generateAnalysisReport" class="com.esmm.training.action.DemandAnalysisAction" method="generateReport">
+            <result name="success" type="redirect">demandAnalysis.action</result>
+            <result name="error">/WEB-INF/views/demandAnalysis.jsp</result>
+        </action>
+
+        <!-- 需求审批Action -->
+        <action name="demandApproval" class="com.esmm.training.action.DemandApprovalAction" method="execute">
+            <result name="success">/WEB-INF/views/demandApproval.jsp</result>
+        </action>
+
+        <!-- 审批需求Action -->
+        <action name="approveDemand" class="com.esmm.training.action.DemandApprovalAction" method="approve">
+            <result name="success" type="redirect">demandApproval.action</result>
+            <result name="error">/WEB-INF/views/demandApproval.jsp</result>
+        </action>
+    </package>
+</struts>

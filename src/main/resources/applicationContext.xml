@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <!-- 扫描包 -->
+    <context:component-scan base-package="com.esmm.training" />
+
+    <!-- 配置Hibernate SessionFactory -->
+    <bean id="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">
+        <property name="configLocation" value="classpath:hibernate.cfg.xml" />
+    </bean>
+
+    <!-- 配置事务管理器 -->
+    <bean id="transactionManager" class="org.springframework.orm.hibernate5.HibernateTransactionManager">
+        <property name="sessionFactory" ref="sessionFactory" />
+    </bean>
+
+    <!-- 启用事务注解 -->
+    <tx:annotation-driven transaction-manager="transactionManager" />
+
+    <!-- 配置数据源（可选，这里使用Hibernate配置的数据源） -->
+    <!-- <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource"> -->
+    <!--     <property name="driverClassName" value="com.mysql.jdbc.Driver" /> -->
+    <!--     <property name="url" value="jdbc:mysql://localhost:3306/essm_08?useUnicode=true&amp;characterEncoding=utf8mb4&amp;serverTimezone=UTC" /> -->
+    <!--     <property name="username" value="root" /> -->
+    <!--     <property name="password" value="root" /> -->
+    <!-- </bean> -->
+
+    <!-- Shiro Configuration -->
+    <bean id="securityManager" class="org.apache.shiro.web.mgt.DefaultWebSecurityManager">
+        <!-- 配置Realm，这里使用IniRealm -->
+        <property name="realm">
+            <bean class="org.apache.shiro.realm.text.IniRealm">
+                <property name="resourcePath" value="classpath:shiro.ini" />
+            </bean>
+        </property>
+    </bean>
+
+    <!-- 配置ShiroFilter -->
+    <bean id="shiroFilter" class="org.apache.shiro.spring.web.ShiroFilterFactoryBean">
+        <property name="securityManager" ref="securityManager" />
+        <property name="loginUrl" value="/login" />
+        <property name="successUrl" value="/index" />
+        <property name="unauthorizedUrl" value="/unauthorized" />
+        <!-- 配置URL权限映射，这里使用shiro.ini中的配置 -->
+        <property name="filterChainDefinitions">
+            <value>
+                /login = anon
+                /logout = logout
+                /index = authc
+                /survey = roles[admin]
+                /personalDemand = authc
+                /demandAnalysis = roles[admin]
+                /demandApproval = roles[admin]
+                /static/** = anon
+            </value>
+        </property>
+    </bean>
+
+    <!-- 配置Shiro生命周期处理器 -->
+    <bean id="lifecycleBeanPostProcessor" class="org.apache.shiro.spring.LifecycleBeanPostProcessor" />
+
+</beans>
