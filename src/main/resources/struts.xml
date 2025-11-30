@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+    "http://struts.apache.org/dtds/struts-2.5.dtd">
+
+<struts>
+    <!-- 开发模式 -->
+    <constant name="struts.devMode" value="true" />
+    <constant name="struts.enable.DynamicMethodInvocation" value="false" />
+    <constant name="struts.ui.theme" value="simple" />
+    <constant name="struts.locale" value="zh_CN" />
+    <constant name="struts.i18n.encoding" value="UTF-8" />
+    <constant name="struts.action.extension" value="action" />
+    <constant name="struts.objectFactory" value="spring" />
+    <constant name="struts.objectFactory.spring.autoWire" value="name" />
+    <constant name="struts.multipart.maxSize" value="10485760" />
+    <constant name="struts.custom.i18n.resources" value="globalMessages" />
+
+    <!-- 包配置 -->
+    <package name="default" namespace="/" extends="struts-default,json-default">
+        
+        <!-- 全局结果 -->
+        <global-results>
+            <result name="error">/WEB-INF/jsp/error.jsp</result>
+            <result name="login" type="redirect">/login.jsp</result>
+        </global-results>
+        
+        <!-- 用户相关 -->
+        <action name="login" class="com.essm.action.UserAction" method="login">
+            <result name="success" type="redirect">/index.jsp</result>
+            <result name="input">/login.jsp</result>
+            <result name="error">/login.jsp</result>
+        </action>
+        
+        <action name="logout" class="com.essm.action.UserAction" method="logout">
+            <result name="success" type="redirect">/login.jsp</result>
+        </action>
+        
+        <!-- 需求调研相关 -->
+        <action name="survey" class="com.essm.action.SurveyAction">
+            <result name="list">/WEB-INF/jsp/survey/list.jsp</result>
+            <result name="create">/WEB-INF/jsp/survey/create.jsp</result>
+            <result name="edit">/WEB-INF/jsp/survey/edit.jsp</result>
+            <result name="view">/WEB-INF/jsp/survey/view.jsp</result>
+            <result name="success" type="redirectAction">survey!list</result>
+            <result name="json" type="json">
+                <param name="root">result</param>
+            </result>
+        </action>
+        
+        <!-- 个人需求申报相关 -->
+        <action name="requirement" class="com.essm.action.RequirementAction">
+            <result name="list">/WEB-INF/jsp/requirement/list.jsp</result>
+            <result name="create">/WEB-INF/jsp/requirement/create.jsp</result>
+            <result name="edit">/WEB-INF/jsp/requirement/edit.jsp</result>
+            <result name="view">/WEB-INF/jsp/requirement/view.jsp</result>
+            <result name="success" type="redirectAction">requirement!list</result>
+            <result name="json" type="json">
+                <param name="root">result</param>
+            </result>
+        </action>
+        
+        <!-- 需求分析相关 -->
+        <action name="analysis" class="com.essm.action.AnalysisAction">
+            <result name="report">/WEB-INF/jsp/analysis/report.jsp</result>
+            <result name="chart">/WEB-INF/jsp/analysis/chart.jsp</result>
+            <result name="json" type="json">
+                <param name="root">result</param>
+            </result>
+        </action>
+        
+        <!-- 需求审批相关 -->
+        <action name="approval" class="com.essm.action.ApprovalAction">
+            <result name="list">/WEB-INF/jsp/approval/list.jsp</result>
+            <result name="review">/WEB-INF/jsp/approval/review.jsp</result>
+            <result name="success" type="redirectAction">approval!list</result>
+            <result name="json" type="json">
+                <param name="root">result</param>
+            </result>
+        </action>
+    </package>
+</struts>
