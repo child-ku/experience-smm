@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hazardous.chemical.mapper.ChemicalMapper">
+
+    <!-- 插入化学品 -->
+    <insert id="insert" parameterType="Chemical">
+        INSERT INTO chemical (cas_number, chinese_name, english_name, molecular_formula, molecular_weight, hazardous_class, UN_number, packing_group, storage_requirements, emergency_measures, remarks)
+        VALUES (#{casNumber}, #{chineseName}, #{englishName}, #{molecularFormula}, #{molecularWeight}, #{hazardousClass}, #{unNumber}, #{packingGroup}, #{storageRequirements}, #{emergencyMeasures}, #{remarks})
+    </insert>
+
+    <!-- 更新化学品 -->
+    <update id="update" parameterType="Chemical">
+        UPDATE chemical
+        SET cas_number = #{casNumber},
+            chinese_name = #{chineseName},
+            english_name = #{englishName},
+            molecular_formula = #{molecularFormula},
+            molecular_weight = #{molecularWeight},
+            hazardous_class = #{hazardousClass},
+            UN_number = #{unNumber},
+            packing_group = #{packingGroup},
+            storage_requirements = #{storageRequirements},
+            emergency_measures = #{emergencyMeasures},
+            remarks = #{remarks}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除化学品 -->
+    <delete id="delete" parameterType="int">
+        DELETE FROM chemical WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID查询化学品 -->
+    <select id="findById" parameterType="int" resultType="Chemical">
+        SELECT * FROM chemical WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有化学品 -->
+    <select id="findAll" resultType="Chemical">
+        SELECT * FROM chemical
+    </select>
+
+</mapper>

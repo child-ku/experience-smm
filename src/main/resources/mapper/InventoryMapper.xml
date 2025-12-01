@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hazardous.chemical.mapper.InventoryMapper">
+
+    <!-- 插入库存 -->
+    <insert id="insert" parameterType="Inventory">
+        INSERT INTO inventory (chemical_id, supplier_id, purchase_application_id, batch_number, quantity, unit, expiry_date, storage_location, status, remarks)
+        VALUES (#{chemical.id}, #{supplier.id}, #{purchaseApplication.id}, #{batchNumber}, #{quantity}, #{unit}, #{expiryDate}, #{storageLocation}, #{status}, #{remarks})
+    </insert>
+
+    <!-- 更新库存 -->
+    <update id="update" parameterType="Inventory">
+        UPDATE inventory
+        SET chemical_id = #{chemical.id},
+            supplier_id = #{supplier.id},
+            purchase_application_id = #{purchaseApplication.id},
+            batch_number = #{batchNumber},
+            quantity = #{quantity},
+            unit = #{unit},
+            expiry_date = #{expiryDate},
+            storage_location = #{storageLocation},
+            status = #{status},
+            remarks = #{remarks}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除库存 -->
+    <delete id="delete" parameterType="int">
+        DELETE FROM inventory WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID查询库存 -->
+    <select id="findById" parameterType="int" resultType="Inventory">
+        SELECT * FROM inventory WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有库存 -->
+    <select id="findAll" resultType="Inventory">
+        SELECT * FROM inventory
+    </select>
+
+</mapper>
