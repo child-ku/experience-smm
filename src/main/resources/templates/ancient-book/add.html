@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加古籍</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mt-4">添加古籍</h1>
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fa fa-plus mr-1"></i>
+                        古籍信息
+                        <a href="/ancient-book/list" class="btn btn-secondary btn-sm float-right">
+                            <i class="fa fa-arrow-left"></i> 返回列表
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <form action="/ancient-book/save" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="title">题名 <span class="text-danger">*</span></label>
+                                        <input type="text" id="title" name="title" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="author">作者</label>
+                                        <input type="text" id="author" name="author" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="version">版本</label>
+                                        <input type="text" id="version" name="version" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="year">年代</label>
+                                        <input type="text" id="year" name="year" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="format">版式</label>
+                                        <input type="text" id="format" name="format" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="size">尺寸</label>
+                                        <input type="text" id="size" name="size" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="preservationStatus">保存状态</label>
+                                        <input type="text" id="preservationStatus" name="preservationStatus" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="restorationHistory">修复历史</label>
+                                        <textarea id="restorationHistory" name="restorationHistory" class="form-control" rows="3"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="culturalLevel">文物级别</label>
+                                        <select id="culturalLevel" name="culturalLevel" class="form-control">
+                                            <option value="">请选择</option>
+                                            <option value="一级文物">一级文物</option>
+                                            <option value="二级文物">二级文物</option>
+                                            <option value="普通古籍">普通古籍</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="digitizationStatus">数字化状态</label>
+                                        <select id="digitizationStatus" name="digitizationStatus" class="form-control">
+                                            <option value="">请选择</option>
+                                            <option value="待数字化">待数字化</option>
+                                            <option value="采集中">采集中</option>
+                                            <option value="处理中">处理中</option>
+                                            <option value="已发布">已发布</option>
+                                            <option value="已归档">已归档</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="parentBookId">父古籍ID</label>
+                                        <input type="number" id="parentBookId" name="parentBookId" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="researchLinks">相关研究文献链接</label>
+                                        <textarea id="researchLinks" name="researchLinks" class="form-control" rows="3"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa fa-save"></i> 保存
+                                    </button>
+                                    <a href="/ancient-book/list" class="btn btn-secondary ml-2">
+                                        <i class="fa fa-times"></i> 取消
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
