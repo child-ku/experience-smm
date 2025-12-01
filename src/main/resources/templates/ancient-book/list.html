@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古籍列表</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mt-4">古籍列表</h1>
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fa fa-table mr-1"></i>
+                        古籍数据
+                        <a href="/ancient-book/add" class="btn btn-primary btn-sm float-right">
+                            <i class="fa fa-plus"></i> 添加古籍
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <!-- 搜索表单 -->
+                        <form action="/ancient-book/search" method="get" class="form-inline mb-3">
+                            <div class="form-group mr-2">
+                                <label for="title" class="mr-1">题名:</label>
+                                <input type="text" id="title" name="title" class="form-control form-control-sm" value="${title}">
+                            </div>
+                            <div class="form-group mr-2">
+                                <label for="author" class="mr-1">作者:</label>
+                                <input type="text" id="author" name="author" class="form-control form-control-sm" value="${author}">
+                            </div>
+                            <div class="form-group mr-2">
+                                <label for="culturalLevel" class="mr-1">文物级别:</label>
+                                <select id="culturalLevel" name="culturalLevel" class="form-control form-control-sm">
+                                    <option value="">全部</option>
+                                    <option value="一级文物" ${culturalLevel == '一级文物' ? 'selected' : ''}>一级文物</option>
+                                    <option value="二级文物" ${culturalLevel == '二级文物' ? 'selected' : ''}>二级文物</option>
+                                    <option value="普通古籍" ${culturalLevel == '普通古籍' ? 'selected' : ''}>普通古籍</option>
+                                </select>
+                            </div>
+                            <div class="form-group mr-2">
+                                <label for="digitizationStatus" class="mr-1">数字化状态:</label>
+                                <select id="digitizationStatus" name="digitizationStatus" class="form-control form-control-sm">
+                                    <option value="">全部</option>
+                                    <option value="待数字化" ${digitizationStatus == '待数字化' ? 'selected' : ''}>待数字化</option>
+                                    <option value="采集中" ${digitizationStatus == '采集中' ? 'selected' : ''}>采集中</option>
+                                    <option value="处理中" ${digitizationStatus == '处理中' ? 'selected' : ''}>处理中</option>
+                                    <option value="已发布" ${digitizationStatus == '已发布' ? 'selected' : ''}>已发布</option>
+                                    <option value="已归档" ${digitizationStatus == '已归档' ? 'selected' : ''}>已归档</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fa fa-search"></i> 搜索
+                            </button>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>题名</th>
+                                        <th>作者</th>
+                                        <th>版本</th>
+                                        <th>年代</th>
+                                        <th>文物级别</th>
+                                        <th>数字化状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ancientBook : ${ancientBooks}">
+                                        <td th:text="${ancientBook.id}"></td>
+                                        <td th:text="${ancientBook.title}"></td>
+                                        <td th:text="${ancientBook.author}"></td>
+                                        <td th:text="${ancientBook.version}"></td>
+                                        <td th:text="${ancientBook.year}"></td>
+                                        <td th:text="${ancientBook.culturalLevel}"></td>
+                                        <td th:text="${ancientBook.digitizationStatus}"></td>
+                                        <td>
+                                            <a href="/ancient-book/detail/" th:href="@{/ancient-book/detail/{id}(id=${ancientBook.id})}" class="btn btn-info btn-sm">
+                                                <i class="fa fa-eye"></i> 查看
+                                            </a>
+                                            <a href="/ancient-book/edit/" th:href="@{/ancient-book/edit/{id}(id=${ancientBook.id})}" class="btn btn-warning btn-sm">
+                                                <i class="fa fa-pencil"></i> 编辑
+                                            </a>
+                                            <a href="/ancient-book/delete/" th:href="@{/ancient-book/delete/{id}(id=${ancientBook.id})}" class="btn btn-danger btn-sm" onclick="return confirm('确定要删除这本古籍吗？')">
+                                                <i class="fa fa-trash"></i> 删除
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
