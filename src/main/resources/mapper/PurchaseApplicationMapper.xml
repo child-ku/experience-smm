@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hazardous.chemical.mapper.PurchaseApplicationMapper">
+
+    <!-- 插入采购申请 -->
+    <insert id="insert" parameterType="PurchaseApplication">
+        INSERT INTO purchase_application (chemical_id, supplier_id, quantity, unit, application_date, applicant, reason, status, approval_date, approver, remarks)
+        VALUES (#{chemical.id}, #{supplier.id}, #{quantity}, #{unit}, #{applicationDate}, #{applicant}, #{reason}, #{status}, #{approvalDate}, #{approver}, #{remarks})
+    </insert>
+
+    <!-- 更新采购申请 -->
+    <update id="update" parameterType="PurchaseApplication">
+        UPDATE purchase_application
+        SET chemical_id = #{chemical.id},
+            supplier_id = #{supplier.id},
+            quantity = #{quantity},
+            unit = #{unit},
+            application_date = #{applicationDate},
+            applicant = #{applicant},
+            reason = #{reason},
+            status = #{status},
+            approval_date = #{approvalDate},
+            approver = #{approver},
+            remarks = #{remarks}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除采购申请 -->
+    <delete id="delete" parameterType="int">
+        DELETE FROM purchase_application WHERE id = #{id}
+    </delete>
+
+    <!-- 根据ID查询采购申请 -->
+    <select id="findById" parameterType="int" resultType="PurchaseApplication">
+        SELECT * FROM purchase_application WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有采购申请 -->
+    <select id="findAll" resultType="PurchaseApplication">
+        SELECT * FROM purchase_application
+    </select>
+
+</mapper>
