@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+        "http://struts.apache.org/dtds/struts-2.5.dtd">
+
+<struts>
+    <!-- 全局配置 -->
+    <constant name="struts.enable.DynamicMethodInvocation" value="false"/>
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <constant name="struts.multipart.maxSize" value="10485760"/>
+    <constant name="struts.action.extension" value="action,do"/>
+    
+    <!-- 包配置 -->
+    <package name="default" extends="struts-default" namespace="/">
+        
+        <!-- 全局结果 -->
+        <global-results>
+            <result name="login">/login.jsp</result>
+            <result name="error">/WEB-INF/views/error/error.jsp</result>
+            <result name="success">/WEB-INF/views/common/success.jsp</result>
+        </global-results>
+        
+        <!-- 全局异常 -->
+        <global-exception-mappings>
+            <exception-mapping exception="java.lang.Exception" result="error"/>
+        </global-exception-mappings>
+        
+        <!-- 登录相关 -->
+        <action name="login" class="com.esmm.action.LoginAction" method="login">
+            <result name="success" type="redirect">/index.action</result>
+            <result name="input">/login.jsp</result>
+        </action>
+        <action name="logout" class="com.esmm.action.LoginAction" method="logout">
+            <result name="success" type="redirect">/login.jsp</result>
+        </action>
+        
+        <!-- 首页 -->
+        <action name="index" class="com.esmm.action.IndexAction">
+            <result name="success">/WEB-INF/views/index.jsp</result>
+        </action>
+    </package>
+    
+    <!-- 用户管理 -->
+    <package name="user" extends="default" namespace="/user">
+        <action name="list" class="com.esmm.action.UserAction" method="list">
+            <result name="success">/WEB-INF/views/user/list.jsp</result>
+        </action>
+        <action name="add" class="com.esmm.action.UserAction" method="add">
+            <result name="success" type="redirect">/user/list.action</result>
+            <result name="input">/WEB-INF/views/user/add.jsp</result>
+        </action>
+        <action name="edit" class="com.esmm.action.UserAction" method="edit">
+            <result name="success">/WEB-INF/views/user/edit.jsp</result>
+        </action>
+        <action name="update" class="com.esmm.action.UserAction" method="update">
+            <result name="success" type="redirect">/user/list.action</result>
+        </action>
+        <action name="delete" class="com.esmm.action.UserAction" method="delete">
+            <result name="success" type="redirect">/user/list.action</result>
+        </action>
+    </package>
+    
+    <!-- 危化品管理 -->
+    <package name="chemical" extends="default" namespace="/chemical">
+        <action name="list" class="com.esmm.action.ChemicalAction" method="list">
+            <result name="success">/WEB-INF/views/chemical/list.jsp</result>
+        </action>
+        <action name="add" class="com.esmm.action.ChemicalAction" method="add">
+            <result name="success" type="redirect">/chemical/list.action</result>
+            <result name="input">/WEB-INF/views/chemical/add.jsp</result>
+        </action>
+        <action name="edit" class="com.esmm.action.ChemicalAction" method="edit">
+            <result name="success">/WEB-INF/views/chemical/edit.jsp</result>
+        </action>
+        <action name="update" class="com.esmm.action.ChemicalAction" method="update">
+            <result name="success" type="redirect">/chemical/list.action</result>
+        </action>
+        <action name="delete" class="com.esmm.action.ChemicalAction" method="delete">
+            <result name="success" type="redirect">/chemical/list.action</result>
+        </action>
+        <action name="view" class="com.esmm.action.ChemicalAction" method="view">
+            <result name="success">/WEB-INF/views/chemical/view.jsp</result>
+        </action>
+        <action name="uploadMsds" class="com.esmm.action.ChemicalAction" method="uploadMsds">
+            <result name="success" type="redirect">/chemical/list.action</result>
+        </action>
+    </package>
+    
+    <!-- 采购管理 -->
+    <package name="purchase" extends="default" namespace="/purchase">
+        <action name="list" class="com.esmm.action.PurchaseAction" method="list">
+            <result name="success">/WEB-INF/views/purchase/list.jsp</result>
+        </action>
+        <action name="add" class="com.esmm.action.PurchaseAction" method="add">
+            <result name="success" type="redirect">/purchase/list.action</result>
+            <result name="input">/WEB-INF/views/purchase/add.jsp</result>
+        </action>
+        <action name="approve" class="com.esmm.action.PurchaseAction" method="approve">
+            <result name="success" type="redirect">/purchase/list.action</result>
+        </action>
+        <action name="reject" class="com.esmm.action.PurchaseAction" method="reject">
+            <result name="success" type="redirect">/purchase/list.action</result>
+        </action>
+    </package>
+    
+    <!-- 库存管理 -->
+    <package name="inventory" extends="default" namespace="/inventory">
+        <action name="list" class="com.esmm.action.InventoryAction" method="list">
+            <result name="success">/WEB-INF/views/inventory/list.jsp</result>
+        </action>
+        <action name="inbound" class="com.esmm.action.InventoryAction" method="inbound">
+            <result name="success" type="redirect">/inventory/list.action</result>
+            <result name="input">/WEB-INF/views/inventory/inbound.jsp</result>
+        </action>
+        <action name="outbound" class="com.esmm.action.InventoryAction" method="outbound">
+            <result name="success" type="redirect">/inventory/list.action</result>
+            <result name="input">/WEB-INF/views/inventory/outbound.jsp</result>
+        </action>
+        <action name="warn" class="com.esmm.action.InventoryAction" method="warn">
+            <result name="success">/WEB-INF/views/inventory/warn.jsp</result>
+        </action>
+    </package>
+</struts>
