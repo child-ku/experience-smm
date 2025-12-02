@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 添加</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <style>
+        .sidebar {
+            height: 100vh;
+            background-color: #343a40;
+            padding: 0;
+        }
+        .sidebar .nav-link {
+            color: #ffffff;
+            padding: 1rem;
+            border-bottom: 1px solid #495057;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #495057;
+        }
+        .sidebar .nav-link.active {
+            background-color: #007bff;
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        .card {
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .card-header {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-md-3 sidebar">
+                <h3 class="text-white p-3 mb-0">订单管理系统</h3>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/index">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/customer/list">客户管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/order/list">订单管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">退出登录</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 主内容区域 -->
+            <div class="col-md-9 main-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">添加订单</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/order/add" method="post">
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="customerId">客户</label>
+                                    <select class="form-control" id="customerId" name="customer.id" required>
+                                        <option value="">请选择客户</option>
+                                        <option th:each="customer : ${customers}" 
+                                                th:value="${customer.id}" 
+                                                th:text="${customer.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="brand">品牌</label>
+                                    <input type="text" class="form-control" id="brand" name="brand" placeholder="请输入品牌" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label for="quantity">数量</label>
+                                    <input type="number" class="form-control" id="quantity" name="quantity" placeholder="请输入数量" required>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="price">单价</label>
+                                    <input type="number" step="0.01" class="form-control" id="price" name="price" placeholder="请输入单价" required>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="totalAmount">总金额</label>
+                                    <input type="number" step="0.01" class="form-control" id="totalAmount" name="totalAmount" placeholder="自动计算" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label for="status">状态</label>
+                                    <select class="form-control" id="status" name="status" required>
+                                        <option value="待配送">待配送</option>
+                                        <option value="配送中">配送中</option>
+                                        <option value="已完成">已完成</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="orderType">订单类型</label>
+                                    <select class="form-control" id="orderType" name="orderType" required>
+                                        <option value="电话接单">电话接单</option>
+                                        <option value="自助下单">自助下单</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label for="returnBottles">退瓶数量</label>
+                                    <input type="number" class="form-control" id="returnBottles" name="returnBottles" placeholder="请输入退瓶数量" value="0">
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="exchangeBottles">换瓶数量</label>
+                                    <input type="number" class="form-control" id="exchangeBottles" name="exchangeBottles" placeholder="请输入换瓶数量" value="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="notes">备注</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="请输入备注"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">保存</button>
+                                <a href="/order/list" class="btn btn-secondary">取消</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 自动计算总金额
+        $(document).ready(function() {
+            $('#quantity, #price').on('input', function() {
+                var quantity = parseFloat($('#quantity').val()) || 0;
+                var price = parseFloat($('#price').val()) || 0;
+                var total = quantity * price;
+                $('#totalAmount').val(total.toFixed(2));
+            });
+        });
+    </script>
+</body>
+</html>
